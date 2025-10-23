@@ -1,97 +1,87 @@
 const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema({
+  _id: {
+    type: String,
+    required: true
+  },
   name: {
     type: String,
     required: [true, 'Product name is required'],
     trim: true,
-    maxlength: [100, 'Product name cannot exceed 100 characters']
+    minlength: [2, 'Name must be at least 2 characters'],
+    maxlength: [200, 'Name cannot exceed 200 characters']
   },
   brand: {
     type: String,
     required: [true, 'Brand is required'],
-    trim: true,
-    enum: ['Nike', 'Adidas', 'Puma', 'New Balance', 'Converse', 'Vans']
+    trim: true
   },
   price: {
     type: Number,
     required: [true, 'Price is required'],
     min: [0, 'Price cannot be negative']
   },
+  originalPrice: {
+    type: Number,
+    default: null
+  },
+  discount: {
+    type: Number,
+    default: 0,
+    min: [0, 'Discount cannot be negative'],
+    max: [100, 'Discount cannot exceed 100%']
+  },
   description: {
     type: String,
-    required: [true, 'Description is required'],
-    maxlength: [500, 'Description cannot exceed 500 characters']
+    required: [true, 'Description is required']
   },
-  images: [{
-    type: String,
-    required: true
-  }],
-  sizes: [{
-    type: String,
-    enum: ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46']
-  }],
-  colors: [{
-    type: String,
-    trim: true
-  }],
+  images: {
+    type: [String],
+    default: []
+  },
+  sizes: {
+    type: [String],
+    default: []
+  },
+  colors: {
+    type: [String],
+    default: []
+  },
   category: {
     type: String,
     required: [true, 'Category is required'],
-    enum: ['Sneakers', 'Running', 'Basketball', 'Football', 'Casual', 'Lifestyle']
-  },
-  inStock: {
-    type: Boolean,
-    default: true
+    trim: true
   },
   stockQuantity: {
     type: Number,
+    required: true,
     default: 0,
-    min: [0, 'Stock quantity cannot be negative']
+    min: [0, 'Stock cannot be negative']
   },
   featured: {
     type: Boolean,
     default: false
   },
-  rating: {
-    type: Number,
-    default: 0,
-    min: [0, 'Rating cannot be less than 0'],
-    max: [5, 'Rating cannot be more than 5']
+  inStock: {
+    type: Boolean,
+    default: true
   },
-  numReviews: {
-    type: Number,
-    default: 0
+  onSale: {
+    type: Boolean,
+    default: false
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'products'
 });
 
-// Index for better performance
-productSchema.index({ name: 'text', description: 'text', brand: 'text' });
-productSchema.index({ category: 1, brand: 1 });
+// Индексы для быстрого поиска
+productSchema.index({ name: 'text', description: 'text' });
+productSchema.index({ category: 1 });
+productSchema.index({ featured: 1 });
 productSchema.index({ price: 1 });
 
-// Virtual for formatted price
-productSchema.virtual('formattedPrice').get(function() {
-  return `$${this.price.toFixed(2)}`;
-});
+const Product = mongoose.model('Product', productSchema);
 
-// Method to check if product is available
-productSchema.methods.isAvailable = function() {
-  return this.inStock && this.stockQuantity > 0;
-};
-
-// Method to reduce stock
-productSchema.methods.reduceStock = function(quantity) {
-  if (this.stockQuantity >= quantity) {
-    this.stockQuantity -= quantity;
-    if (this.stockQuantity === 0) {
-      this.inStock = false;
-    }
-    return this.save();
-  }
-  throw new Error('Insufficient stock');
-};
-
-module.exports = mongoose.model('Product', productSchema);
+module.exports = Product;

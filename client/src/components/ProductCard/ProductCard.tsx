@@ -53,8 +53,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         color: selectedColor,
       });
 
-      // Show success message (you can replace this with a toast notification)
-      alert('Added to cart successfully!');
+      // Successfully added to cart - no notification needed
+      console.log('✅ Product added to cart:', product.name);
     } catch (error) {
       console.error('Error adding to cart:', error);
       alert('Failed to add to cart. Please try again.');

@@ -1,2 +1,11 @@
-[]
+[
+  {
+    "_id": "admin_001",
+    "username": "admin",
+    "email": "admin@minishop.com",
+    "password": "$2a$10$5muMt42UCThTt2EXLYV0Fuez2rtAioAACUn46EAYxEK08UdqHcfZm",
+    "name": "Admin User",
+    "createdAt": "2025-10-22T15:02:33.892Z"
+  }
+]
 

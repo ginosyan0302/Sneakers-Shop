@@ -1,6 +1,11 @@
-const { productsDB } = require('../utils/jsonDB');
+const { Product } = require('../models');
 const path = require('path');
 const fs = require('fs');
+
+// Generate unique ID
+const generateId = () => {
+  return 'prod_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+};
 
 // Get all products with filtering and pagination
 const getProducts = async (req, res) => {
@@ -17,48 +22,59 @@ const getProducts = async (req, res) => {
       sortOrder = 'desc'
     } = req.query;
 
-    // Build query object
-    const query = {};
+    // Build filter object
+    const filter = {};
     
-    if (category) query.category = category;
-    if (brand) query.brand = brand;
-    if (minPrice) query.minPrice = parseFloat(minPrice);
-    if (maxPrice) query.maxPrice = parseFloat(maxPrice);
-    if (search) query.search = search;
-
-    // Get products from JSON DB
-    let products = await productsDB.find(query);
-
-    // Sorting
-    products.sort((a, b) => {
-      const aVal = a[sortBy] || '';
-      const bVal = b[sortBy] || '';
-      
-      if (sortOrder === 'desc') {
-        return bVal > aVal ? 1 : -1;
-      }
-      return aVal > bVal ? 1 : -1;
-    });
+    if (category) filter.category = category;
+    if (brand) filter.brand = brand;
+    
+    if (minPrice || maxPrice) {
+      filter.price = {};
+      if (minPrice) filter.price.$gte = parseFloat(minPrice);
+      if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
+    }
+    
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { brand: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } }
+      ];
+    }
 
     // Pagination
-    const total = products.length;
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const paginatedProducts = products.slice(skip, skip + parseInt(limit));
-    const totalPages = Math.ceil(total / parseInt(limit));
+
+    // Sort object
+    const sort = {};
+    sort[sortBy] = sortOrder.toLowerCase() === 'asc' ? 1 : -1;
+
+    // Query products
+    const [products, count] = await Promise.all([
+      Product.find(filter)
+        .sort(sort)
+        .limit(parseInt(limit))
+        .skip(skip),
+      Product.countDocuments(filter)
+    ]);
+
+    const totalPages = Math.ceil(count / parseInt(limit));
+
+    console.log(`📦 Fetched ${products.length} products (page ${page}/${totalPages})`);
 
     res.json({
       success: true,
-      data: paginatedProducts,
+      data: products,
       pagination: {
         currentPage: parseInt(page),
         totalPages,
-        totalProducts: total,
+        totalProducts: count,
         hasNext: parseInt(page) < totalPages,
         hasPrev: parseInt(page) > 1
       }
     });
   } catch (error) {
-    console.error('Get products error:', error);
+    console.error('❌ Get products error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching products',
@@ -70,7 +86,7 @@ const getProducts = async (req, res) => {
 // Get single product by ID
 const getProductById = async (req, res) => {
   try {
-    const product = await productsDB.findById(req.params.id);
+    const product = await Product.findOne({ _id: req.params.id });
     
     if (!product) {
       return res.status(404).json({
@@ -79,12 +95,14 @@ const getProductById = async (req, res) => {
       });
     }
 
+    console.log('📦 Product fetched:', product._id);
+
     res.json({
       success: true,
       data: product
     });
   } catch (error) {
-    console.error('Get product error:', error);
+    console.error('❌ Get product error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching product',
@@ -100,12 +118,15 @@ const createProduct = async (req, res) => {
       name,
       brand,
       price,
+      originalPrice,
+      discount,
       description,
       sizes,
       colors,
       category,
       stockQuantity,
-      featured
+      featured,
+      onSale
     } = req.body;
 
     // Handle uploaded images
@@ -117,20 +138,26 @@ const createProduct = async (req, res) => {
     }
 
     const productData = {
+      _id: generateId(),
       name,
       brand,
       price: parseFloat(price),
+      originalPrice: originalPrice ? parseFloat(originalPrice) : null,
+      discount: discount ? parseInt(discount) : 0,
       description,
       images,
-      sizes: sizes ? sizes.split(',') : [],
-      colors: colors ? colors.split(',') : [],
+      sizes: typeof sizes === 'string' ? sizes.split(',').map(s => s.trim()) : sizes || [],
+      colors: typeof colors === 'string' ? colors.split(',').map(c => c.trim()) : colors || [],
       category,
       stockQuantity: parseInt(stockQuantity) || 0,
-      featured: featured === 'true',
-      inStock: parseInt(stockQuantity) > 0
+      featured: featured === 'true' || featured === true,
+      inStock: parseInt(stockQuantity) > 0,
+      onSale: onSale === 'true' || onSale === true
     };
 
-    const product = await productsDB.create(productData);
+    const product = await Product.create(productData);
+
+    console.log('✅ Product created:', product._id);
 
     res.status(201).json({
       success: true,
@@ -138,7 +165,7 @@ const createProduct = async (req, res) => {
       data: product
     });
   } catch (error) {
-    console.error('Create product error:', error);
+    console.error('❌ Create product error:', error);
     res.status(500).json({
       success: false,
       message: 'Error creating product',
@@ -150,7 +177,7 @@ const createProduct = async (req, res) => {
 // Update product
 const updateProduct = async (req, res) => {
   try {
-    const product = await productsDB.findById(req.params.id);
+    const product = await Product.findOne({ _id: req.params.id });
     
     if (!product) {
       return res.status(404).json({
@@ -163,45 +190,55 @@ const updateProduct = async (req, res) => {
       name,
       brand,
       price,
+      originalPrice,
+      discount,
       description,
       sizes,
       colors,
       category,
       stockQuantity,
-      featured
+      featured,
+      onSale
     } = req.body;
-
-    const updateData = { ...product };
 
     // Handle new uploaded images
     if (req.files && req.files.length > 0) {
       const newImages = req.files.map(file => `/uploads/${file.filename}`);
-      updateData.images = [...(product.images || []), ...newImages];
+      product.images = [...product.images, ...newImages];
     }
 
     // Update fields
-    if (name) updateData.name = name;
-    if (brand) updateData.brand = brand;
-    if (price) updateData.price = parseFloat(price);
-    if (description) updateData.description = description;
-    if (sizes) updateData.sizes = sizes.split(',');
-    if (colors) updateData.colors = colors.split(',');
-    if (category) updateData.category = category;
-    if (stockQuantity !== undefined) {
-      updateData.stockQuantity = parseInt(stockQuantity);
-      updateData.inStock = parseInt(stockQuantity) > 0;
+    if (name !== undefined) product.name = name;
+    if (brand !== undefined) product.brand = brand;
+    if (price !== undefined) product.price = parseFloat(price);
+    if (originalPrice !== undefined) product.originalPrice = parseFloat(originalPrice);
+    if (discount !== undefined) product.discount = parseInt(discount);
+    if (description !== undefined) product.description = description;
+    if (sizes !== undefined) {
+      product.sizes = typeof sizes === 'string' ? sizes.split(',').map(s => s.trim()) : sizes;
     }
-    if (featured !== undefined) updateData.featured = featured === 'true';
+    if (colors !== undefined) {
+      product.colors = typeof colors === 'string' ? colors.split(',').map(c => c.trim()) : colors;
+    }
+    if (category !== undefined) product.category = category;
+    if (stockQuantity !== undefined) {
+      product.stockQuantity = parseInt(stockQuantity);
+      product.inStock = parseInt(stockQuantity) > 0;
+    }
+    if (featured !== undefined) product.featured = featured === 'true' || featured === true;
+    if (onSale !== undefined) product.onSale = onSale === 'true' || onSale === true;
 
-    const updatedProduct = await productsDB.update(req.params.id, updateData);
+    await product.save();
+
+    console.log('✅ Product updated:', product._id);
 
     res.json({
       success: true,
       message: 'Product updated successfully',
-      data: updatedProduct
+      data: product
     });
   } catch (error) {
-    console.error('Update product error:', error);
+    console.error('❌ Update product error:', error);
     res.status(500).json({
       success: false,
       message: 'Error updating product',
@@ -213,7 +250,7 @@ const updateProduct = async (req, res) => {
 // Delete product
 const deleteProduct = async (req, res) => {
   try {
-    const product = await productsDB.findById(req.params.id);
+    const product = await Product.findOne({ _id: req.params.id });
     
     if (!product) {
       return res.status(404).json({
@@ -223,23 +260,31 @@ const deleteProduct = async (req, res) => {
     }
 
     // Delete associated image files
-    if (product.images) {
+    if (product.images && product.images.length > 0) {
       product.images.forEach(imagePath => {
+        // Skip external URLs
+        if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+          return;
+        }
+        
         const fullPath = path.join(__dirname, '../../', imagePath);
         if (fs.existsSync(fullPath)) {
           fs.unlinkSync(fullPath);
+          console.log('🗑️  Deleted image:', imagePath);
         }
       });
     }
 
-    await productsDB.delete(req.params.id);
+    await Product.deleteOne({ _id: req.params.id });
+
+    console.log('✅ Product deleted:', req.params.id);
 
     res.json({
       success: true,
       message: 'Product deleted successfully'
     });
   } catch (error) {
-    console.error('Delete product error:', error);
+    console.error('❌ Delete product error:', error);
     res.status(500).json({
       success: false,
       message: 'Error deleting product',
@@ -251,20 +296,21 @@ const deleteProduct = async (req, res) => {
 // Get featured products
 const getFeaturedProducts = async (req, res) => {
   try {
-    let products = await productsDB.find({ featured: true });
-    
-    // Filter in stock and sort by date
-    products = products
-      .filter(p => p.inStock)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 8);
+    const products = await Product.find({
+      featured: true,
+      inStock: true
+    })
+      .sort({ createdAt: -1 })
+      .limit(8);
+
+    console.log(`⭐ Fetched ${products.length} featured products`);
 
     res.json({
       success: true,
       data: products
     });
   } catch (error) {
-    console.error('Get featured products error:', error);
+    console.error('❌ Get featured products error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching featured products',
@@ -273,12 +319,13 @@ const getFeaturedProducts = async (req, res) => {
   }
 };
 
-// Get product categories
+// Get product categories and brands
 const getCategories = async (req, res) => {
   try {
-    const products = await productsDB.find({});
-    const categories = [...new Set(products.map(p => p.category))];
-    const brands = [...new Set(products.map(p => p.brand))];
+    const categories = await Product.distinct('category');
+    const brands = await Product.distinct('brand');
+
+    console.log(`📂 Categories: ${categories.length}, Brands: ${brands.length}`);
 
     res.json({
       success: true,
@@ -288,7 +335,7 @@ const getCategories = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Get categories error:', error);
+    console.error('❌ Get categories error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching categories',

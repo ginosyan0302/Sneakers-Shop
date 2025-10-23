@@ -1,6 +1,11 @@
-const { adminsDB } = require('../utils/jsonDB');
+const { Admin } = require('../models');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+
+// Generate unique ID
+const generateId = () => {
+  return 'admin_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+};
 
 // Admin login
 const login = async (req, res) => {
@@ -15,7 +20,7 @@ const login = async (req, res) => {
     }
 
     // Find admin by username
-    let admin = await adminsDB.findByUsername(username);
+    let admin = await Admin.findOne({ username });
 
     // Create default admin if doesn't exist
     if (!admin) {
@@ -24,13 +29,14 @@ const login = async (req, res) => {
 
       if (username === defaultUsername) {
         const hashedPassword = await bcrypt.hash(defaultPassword, 10);
-        admin = await adminsDB.create({
+        admin = await Admin.create({
+          _id: generateId(),
           username: defaultUsername,
           email: process.env.ADMIN_EMAIL || 'admin@minishop.com',
           password: hashedPassword,
-          role: 'admin',
-          isActive: true
+          name: 'Admin'
         });
+        console.log('✅ Default admin created:', defaultUsername);
       } else {
         return res.status(401).json({
           success: false,
@@ -49,20 +55,14 @@ const login = async (req, res) => {
       });
     }
 
-    // Check if account is active
-    if (!admin.isActive) {
-      return res.status(401).json({
-        success: false,
-        message: 'Account is deactivated'
-      });
-    }
-
     // Generate JWT token
     const token = jwt.sign(
-      { id: admin._id, username: admin.username, role: admin.role },
+      { id: admin._id, username: admin.username, role: 'admin' },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRE || '7d' }
     );
+
+    console.log('✅ Admin logged in:', admin.username);
 
     res.json({
       success: true,
@@ -73,12 +73,12 @@ const login = async (req, res) => {
           id: admin._id,
           username: admin.username,
           email: admin.email,
-          role: admin.role
+          name: admin.name
         }
       }
     });
   } catch (error) {
-    console.error('Admin login error:', error);
+    console.error('❌ Admin login error:', error);
     res.status(500).json({
       success: false,
       message: 'Error during login',
@@ -90,7 +90,7 @@ const login = async (req, res) => {
 // Get admin profile
 const getProfile = async (req, res) => {
   try {
-    const admin = await adminsDB.findById(req.admin.id);
+    const admin = await Admin.findOne({ _id: req.admin.id });
     
     if (!admin) {
       return res.status(404).json({
@@ -100,14 +100,21 @@ const getProfile = async (req, res) => {
     }
 
     // Remove password from response
-    const { password, ...adminData } = admin;
+    const adminResponse = {
+      _id: admin._id,
+      username: admin.username,
+      email: admin.email,
+      name: admin.name,
+      createdAt: admin.createdAt,
+      updatedAt: admin.updatedAt
+    };
 
     res.json({
       success: true,
-      data: adminData
+      data: adminResponse
     });
   } catch (error) {
-    console.error('Get profile error:', error);
+    console.error('❌ Get profile error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching profile',
@@ -119,9 +126,9 @@ const getProfile = async (req, res) => {
 // Update admin profile
 const updateProfile = async (req, res) => {
   try {
-    const { email, currentPassword, newPassword } = req.body;
+    const { email, name, currentPassword, newPassword } = req.body;
     
-    const admin = await adminsDB.findById(req.admin.id);
+    const admin = await Admin.findOne({ _id: req.admin.id });
     
     if (!admin) {
       return res.status(404).json({
@@ -151,22 +158,30 @@ const updateProfile = async (req, res) => {
       admin.password = await bcrypt.hash(newPassword, 10);
     }
 
-    if (email) admin.email = email;
+    if (email !== undefined) admin.email = email;
+    if (name !== undefined) admin.name = name;
 
-    // Note: In JSON DB we don't have update method for admins yet, 
-    // this is simplified version
+    await admin.save();
+
+    // Remove password from response
+    const adminResponse = {
+      _id: admin._id,
+      username: admin.username,
+      email: admin.email,
+      name: admin.name,
+      createdAt: admin.createdAt,
+      updatedAt: admin.updatedAt
+    };
+
+    console.log('✅ Admin profile updated:', admin.username);
+
     res.json({
       success: true,
       message: 'Profile updated successfully',
-      data: {
-        id: admin._id,
-        username: admin.username,
-        email: admin.email,
-        role: admin.role
-      }
+      data: adminResponse
     });
   } catch (error) {
-    console.error('Update profile error:', error);
+    console.error('❌ Update profile error:', error);
     res.status(500).json({
       success: false,
       message: 'Error updating profile',

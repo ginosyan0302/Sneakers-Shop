@@ -16,15 +16,11 @@ const Cart: React.FC = () => {
   };
 
   const handleRemoveItem = (id: string, size: string, color: string) => {
-    if (window.confirm('Are you sure you want to remove this item from your cart?')) {
-      removeItem(id, size, color);
-    }
+    removeItem(id, size, color);
   };
 
   const handleClearCart = () => {
-    if (window.confirm('Are you sure you want to clear your entire cart?')) {
-      clearCart();
-    }
+    clearCart();
   };
 
   if (state.items.length === 0) {
@@ -172,3 +168,5 @@ const Cart: React.FC = () => {
 };
 
 export default Cart;
+
+

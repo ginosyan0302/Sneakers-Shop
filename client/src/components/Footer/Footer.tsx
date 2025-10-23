@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Logo from '../Logo/Logo';
 import './Footer.css';
 
 const Footer: React.FC = () => {
@@ -10,10 +11,10 @@ const Footer: React.FC = () => {
           {/* Brand Section */}
           <div className="footer-section">
             <div className="footer-logo">
-              <div className="logo-icon">NIKE</div>
+              <Logo size="medium" variant="dark" />
             </div>
             <p className="footer-description">
-              Just Do It. Discover the latest collection of athletic footwear designed for champions.
+              Discover the latest collection of athletic footwear designed for champions. Quality shoes for every occasion.
             </p>
             <div className="social-links">
               <a href="#" className="social-link" aria-label="Facebook">
@@ -109,3 +110,5 @@ const Footer: React.FC = () => {
 };
 
 export default Footer;
+
+

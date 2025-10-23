@@ -34,14 +34,18 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Database connection - Using JSON file storage instead of MongoDB
-console.log('✅ Using JSON file storage (MongoDB replacement)');
+// MongoDB Database Connection
+const { connectDB } = require('./server/config/db');
+
+// Connect to MongoDB
+connectDB();
 
 // Routes
 app.use('/api/products', require('./server/routes/products'));
 app.use('/api/orders', require('./server/routes/orders'));
 app.use('/api/admin', require('./server/routes/admin'));
 app.use('/api/users', require('./server/routes/users'));
+app.use('/api/cart', require('./server/routes/cart'));
 
 // Serve static files from React app in production
 if (process.env.NODE_ENV === 'production') {
@@ -71,4 +75,6 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`🌐 Frontend: http://localhost:3000`);
+  console.log(`🔌 Backend API: http://localhost:${PORT}/api`);
 });

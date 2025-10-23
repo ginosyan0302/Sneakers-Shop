@@ -85,7 +85,8 @@ const ProductDetail: React.FC = () => {
         color: selectedColor,
       });
 
-      alert('Added to cart successfully!');
+      // Successfully added to cart - no notification needed
+      console.log('✅ Product added to cart:', product.name);
     } catch (error) {
       console.error('Error adding to cart:', error);
       alert('Failed to add to cart. Please try again.');
@@ -167,13 +168,13 @@ const ProductDetail: React.FC = () => {
             <div className="product-rating">
               <div className="stars">
                 {[...Array(5)].map((_, i) => (
-                  <span key={i} className={`star ${i < Math.floor(product.rating) ? 'filled' : ''}`}>
+                  <span key={i} className={`star ${i < Math.floor(product.rating || 0) ? 'filled' : ''}`}>
                     ★
                   </span>
                 ))}
               </div>
               <span className="rating-text">
-                {product.rating.toFixed(1)} ({product.numReviews} reviews)
+                {product.rating ? product.rating.toFixed(1) : 'N/A'} ({product.numReviews || 0} reviews)
               </span>
             </div>
             

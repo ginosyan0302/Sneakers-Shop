@@ -24,3 +24,5 @@ router.put('/:id', authenticateToken, uploadMultiple, handleUploadError, updateP
 router.delete('/:id', authenticateToken, deleteProduct);
 
 module.exports = router;
+
+

@@ -1,2 +1,29 @@
-[]
+[
+  {
+    "_id": "order_001",
+    "userId": "mh24h02smwwkeivd8wc",
+    "customerName": "Test User",
+    "customerEmail": "test@example.com",
+    "customerPhone": "+374 99 123456",
+    "shippingAddress": "Test Street 123",
+    "items": [
+      {
+        "product": "prod_001",
+        "productName": "Nike Air Max 270",
+        "productBrand": "Nike",
+        "productImage": "/uploads/nike-air-max-270-1.jpg",
+        "quantity": 1,
+        "size": "9",
+        "color": "Black",
+        "price": 150
+      }
+    ],
+    "totalAmount": 150,
+    "paymentMethod": "card",
+    "status": "delivered",
+    "notes": "Delivered successfully",
+    "createdAt": "2025-10-22T15:02:33.892Z",
+    "updatedAt": "2025-10-22T15:02:33.892Z"
+  }
+]
 

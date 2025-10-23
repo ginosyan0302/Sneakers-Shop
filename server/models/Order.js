@@ -1,60 +1,40 @@
 const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema({
-  customer: {
-    name: {
-      type: String,
-      required: [true, 'Customer name is required'],
-      trim: true,
-      maxlength: [50, 'Name cannot exceed 50 characters']
-    },
-    phone: {
-      type: String,
-      required: [true, 'Phone number is required'],
-      trim: true,
-      match: [/^[\+]?[1-9][\d]{0,15}$/, 'Please provide a valid phone number']
-    },
-    address: {
-      type: String,
-      required: [true, 'Address is required'],
-      trim: true,
-      maxlength: [200, 'Address cannot exceed 200 characters']
-    },
-    email: {
-      type: String,
-      required: [true, 'Email is required'],
-      trim: true,
-      lowercase: true,
-      match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please provide a valid email']
-    }
+  _id: {
+    type: String,
+    required: true
   },
-  items: [{
-    product: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Product',
-      required: true
-    },
-    quantity: {
-      type: Number,
-      required: [true, 'Quantity is required'],
-      min: [1, 'Quantity must be at least 1'],
-      max: [10, 'Quantity cannot exceed 10']
-    },
-    size: {
-      type: String,
-      required: [true, 'Size is required'],
-      enum: ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46']
-    },
-    color: {
-      type: String,
-      required: [true, 'Color is required'],
-      trim: true
-    },
-    price: {
-      type: Number,
-      required: true
-    }
-  }],
+  userId: {
+    type: String,
+    ref: 'User',
+    default: null // Can be null for guest orders
+  },
+  customerName: {
+    type: String,
+    required: [true, 'Customer name is required'],
+    trim: true
+  },
+  customerEmail: {
+    type: String,
+    required: [true, 'Customer email is required'],
+    trim: true,
+    match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email']
+  },
+  customerPhone: {
+    type: String,
+    required: [true, 'Customer phone is required'],
+    trim: true
+  },
+  shippingAddress: {
+    type: String,
+    required: [true, 'Shipping address is required']
+  },
+  items: {
+    type: Array,
+    required: [true, 'Order items are required'],
+    default: []
+  },
   totalAmount: {
     type: Number,
     required: [true, 'Total amount is required'],
@@ -63,58 +43,34 @@ const orderSchema = new mongoose.Schema({
   paymentMethod: {
     type: String,
     required: [true, 'Payment method is required'],
-    enum: ['cash', 'card', 'bank_transfer']
+    enum: {
+      values: ['cash', 'card', 'online'],
+      message: '{VALUE} is not a valid payment method'
+    }
   },
   status: {
     type: String,
-    enum: ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'],
-    default: 'pending'
-  },
-  orderNumber: {
-    type: String,
-    unique: true,
-    required: true
+    required: true,
+    default: 'pending',
+    enum: {
+      values: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
+      message: '{VALUE} is not a valid status'
+    }
   },
   notes: {
     type: String,
-    maxlength: [500, 'Notes cannot exceed 500 characters']
+    default: null
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'orders'
 });
 
-// Index for better performance
-orderSchema.index({ orderNumber: 1 });
-orderSchema.index({ 'customer.email': 1 });
+// Индексы
+orderSchema.index({ userId: 1 });
 orderSchema.index({ status: 1 });
 orderSchema.index({ createdAt: -1 });
 
-// Pre-save middleware to generate order number
-orderSchema.pre('save', async function(next) {
-  if (!this.orderNumber) {
-    const count = await this.constructor.countDocuments();
-    this.orderNumber = `ORD-${Date.now()}-${String(count + 1).padStart(4, '0')}`;
-  }
-  next();
-});
+const Order = mongoose.model('Order', orderSchema);
 
-// Virtual for formatted total amount
-orderSchema.virtual('formattedTotal').get(function() {
-  return `$${this.totalAmount.toFixed(2)}`;
-});
-
-// Method to calculate total
-orderSchema.methods.calculateTotal = function() {
-  this.totalAmount = this.items.reduce((total, item) => {
-    return total + (item.price * item.quantity);
-  }, 0);
-  return this.totalAmount;
-};
-
-// Method to update status
-orderSchema.methods.updateStatus = function(newStatus) {
-  this.status = newStatus;
-  return this.save();
-};
-
-module.exports = mongoose.model('Order', orderSchema);
+module.exports = Order;

@@ -334,5 +334,365 @@
     "onSale": true,
     "createdAt": "2024-01-16T10:00:00.000Z",
     "updatedAt": "2024-01-16T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_18",
+    "name": "Dunk Low",
+    "brand": "Nike",
+    "price": 100,
+    "description": "The Nike Dunk Low brings back the classic basketball shoe with a clean, simple design. Perfect for everyday wear with premium leather construction.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["White/Black", "Black/White", "Navy"],
+    "category": "lifestyle",
+    "stockQuantity": 45,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-01-21T10:00:00.000Z",
+    "updatedAt": "2024-01-21T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_19",
+    "name": "Gazelle",
+    "brand": "Adidas",
+    "price": 80,
+    "originalPrice": 100,
+    "discount": 20,
+    "description": "🔥 SALE! Was $100, now only $80! Save $20 (20% OFF) 🔥 The adidas Gazelle is a classic suede sneaker with timeless style and comfort.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
+    ],
+    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
+    "colors": ["White", "Black", "Navy", "Red"],
+    "category": "lifestyle",
+    "stockQuantity": 55,
+    "featured": false,
+    "inStock": true,
+    "onSale": true,
+    "createdAt": "2024-01-22T10:00:00.000Z",
+    "updatedAt": "2024-01-22T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_20",
+    "name": "Air Max 97",
+    "brand": "Nike",
+    "price": 170,
+    "description": "The Nike Air Max 97 features a full-length Max Air unit and sleek design inspired by Japanese bullet trains. Premium materials and iconic style.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["Silver", "Black", "White"],
+    "category": "running",
+    "stockQuantity": 30,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-01-23T10:00:00.000Z",
+    "updatedAt": "2024-01-23T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_21",
+    "name": "Classic Leather",
+    "brand": "Reebok",
+    "price": 75,
+    "description": "The Reebok Classic Leather is a timeless sneaker with premium leather upper and iconic design. Perfect for casual wear and street style.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
+    ],
+    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
+    "colors": ["White", "Black", "Navy"],
+    "category": "lifestyle",
+    "stockQuantity": 65,
+    "featured": false,
+    "inStock": true,
+    "createdAt": "2024-01-24T10:00:00.000Z",
+    "updatedAt": "2024-01-24T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_22",
+    "name": "Zoom Pegasus 38",
+    "brand": "Nike",
+    "price": 120,
+    "originalPrice": 150,
+    "discount": 20,
+    "description": "🔥 SALE! Was $150, now only $120! Save $30 (20% OFF) 🔥 The Nike Zoom Pegasus 38 delivers responsive cushioning for every run.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["Black", "White", "Blue", "Pink"],
+    "category": "running",
+    "stockQuantity": 40,
+    "featured": true,
+    "inStock": true,
+    "onSale": true,
+    "createdAt": "2024-01-25T10:00:00.000Z",
+    "updatedAt": "2024-01-25T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_23",
+    "name": "Sk8-Hi",
+    "brand": "Vans",
+    "price": 70,
+    "description": "The Vans Sk8-Hi is a classic high-top skate shoe with durable canvas and suede construction. Features the iconic side stripe and padded collar.",
+    "images": [
+      "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500",
+      "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=500"
+    ],
+    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
+    "colors": ["Black/White", "Navy", "Red", "Checkerboard"],
+    "category": "sneakers",
+    "stockQuantity": 50,
+    "featured": false,
+    "inStock": true,
+    "createdAt": "2024-01-26T10:00:00.000Z",
+    "updatedAt": "2024-01-26T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_24",
+    "name": "Air Jordan 4",
+    "brand": "Jordan",
+    "price": 200,
+    "description": "The Air Jordan 4 features a premium leather upper with visible Air-Sole unit and classic design. A must-have for Jordan collectors.",
+    "images": [
+      "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
+      "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
+    "colors": ["White/Red", "Black/White", "Military Blue"],
+    "category": "men",
+    "stockQuantity": 20,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-01-27T10:00:00.000Z",
+    "updatedAt": "2024-01-27T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_25",
+    "name": "NMD R1",
+    "brand": "Adidas",
+    "price": 130,
+    "originalPrice": 160,
+    "discount": 19,
+    "description": "🔥 SALE! Was $160, now only $130! Save $30 (19% OFF) 🔥 The adidas NMD R1 features Boost midsole technology and Primeknit upper.",
+    "images": [
+      "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=500",
+      "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["Core Black", "White", "Grey", "Red"],
+    "category": "lifestyle",
+    "stockQuantity": 35,
+    "featured": false,
+    "inStock": true,
+    "onSale": true,
+    "createdAt": "2024-01-28T10:00:00.000Z",
+    "updatedAt": "2024-01-28T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_26",
+    "name": "Air Max 95",
+    "brand": "Nike",
+    "price": 160,
+    "description": "The Nike Air Max 95 features a layered upper design inspired by the human body and full-length Max Air unit for ultimate comfort.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["Neon", "Black", "White", "Grey"],
+    "category": "running",
+    "stockQuantity": 25,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-01-29T10:00:00.000Z",
+    "updatedAt": "2024-01-29T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_27",
+    "name": "Chuck 70",
+    "brand": "Converse",
+    "price": 90,
+    "description": "The Converse Chuck 70 is a premium version of the classic Chuck Taylor with upgraded materials, better cushioning, and vintage styling.",
+    "images": [
+      "https://images.unsplash.com/photo-1605408499391-6368c628ef42?w=500",
+      "https://images.unsplash.com/photo-1600054800747-be294a6a0d26?w=500"
+    ],
+    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
+    "colors": ["Black", "White", "Navy", "Red"],
+    "category": "sneakers",
+    "stockQuantity": 60,
+    "featured": false,
+    "inStock": true,
+    "createdAt": "2024-01-30T10:00:00.000Z",
+    "updatedAt": "2024-01-30T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_28",
+    "name": "Air Jordan 11",
+    "brand": "Jordan",
+    "price": 220,
+    "originalPrice": 250,
+    "discount": 12,
+    "description": "🔥 SALE! Was $250, now only $220! Save $30 (12% OFF) 🔥 The Air Jordan 11 features patent leather and full-length Air-Sole unit.",
+    "images": [
+      "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
+      "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
+    "colors": ["White/Black", "Black/White", "Concord"],
+    "category": "men",
+    "stockQuantity": 15,
+    "featured": true,
+    "inStock": true,
+    "onSale": true,
+    "createdAt": "2024-01-31T10:00:00.000Z",
+    "updatedAt": "2024-01-31T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_29",
+    "name": "Samba",
+    "brand": "Adidas",
+    "price": 85,
+    "description": "The adidas Samba is a classic indoor soccer shoe with premium leather upper and gum rubber outsole. Perfect for both sports and lifestyle.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
+    ],
+    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
+    "colors": ["White/Black", "Black/White", "Navy"],
+    "category": "lifestyle",
+    "stockQuantity": 45,
+    "featured": false,
+    "inStock": true,
+    "createdAt": "2024-02-01T10:00:00.000Z",
+    "updatedAt": "2024-02-01T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_30",
+    "name": "Air Max 720",
+    "brand": "Nike",
+    "price": 180,
+    "description": "The Nike Air Max 720 features the tallest Air Max unit ever with 360-degree cushioning. Bold design with maximum comfort.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["Black", "White", "Blue", "Multi-color"],
+    "category": "running",
+    "stockQuantity": 30,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-02-02T10:00:00.000Z",
+    "updatedAt": "2024-02-02T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_31",
+    "name": "Air Force 1 Low '07",
+    "brand": "Nike",
+    "price": 90,
+    "originalPrice": 120,
+    "discount": 25,
+    "description": "🔥 SALE! Was $120, now only $90! Save $30 (25% OFF) 🔥 The Nike Air Force 1 Low '07 delivers classic basketball style with modern comfort.",
+    "images": [
+      "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?w=500",
+      "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=500"
+    ],
+    "sizes": ["4", "5", "6", "7", "8", "9"],
+    "colors": ["White", "Black", "Pink", "Blue"],
+    "category": "women",
+    "stockQuantity": 40,
+    "featured": false,
+    "inStock": true,
+    "onSale": true,
+    "createdAt": "2024-02-03T10:00:00.000Z",
+    "updatedAt": "2024-02-03T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_32",
+    "name": "Classic Slip-On",
+    "brand": "Vans",
+    "price": 60,
+    "description": "The Vans Classic Slip-On is a timeless shoe with elastic side accents and signature waffle outsole. Easy to wear, always in style.",
+    "images": [
+      "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500",
+      "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=500"
+    ],
+    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
+    "colors": ["Black/White", "White", "Navy", "Checkerboard"],
+    "category": "sneakers",
+    "stockQuantity": 70,
+    "featured": false,
+    "inStock": true,
+    "createdAt": "2024-02-04T10:00:00.000Z",
+    "updatedAt": "2024-02-04T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_33",
+    "name": "Air Jordan 3",
+    "brand": "Jordan",
+    "price": 190,
+    "description": "The Air Jordan 3 features premium leather upper with visible Air-Sole unit and elephant print details. A classic that never goes out of style.",
+    "images": [
+      "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
+      "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
+    "colors": ["White/Cement", "Black/Cement", "Fire Red"],
+    "category": "men",
+    "stockQuantity": 18,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-02-05T10:00:00.000Z",
+    "updatedAt": "2024-02-05T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_34",
+    "name": "Air Max 98",
+    "brand": "Nike",
+    "price": 150,
+    "originalPrice": 180,
+    "discount": 17,
+    "description": "🔥 SALE! Was $180, now only $150! Save $30 (17% OFF) 🔥 The Nike Air Max 98 features a layered upper design and full-length Max Air unit.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["White", "Black", "Grey", "Multi-color"],
+    "category": "running",
+    "stockQuantity": 25,
+    "featured": false,
+    "inStock": true,
+    "onSale": true,
+    "createdAt": "2024-02-06T10:00:00.000Z",
+    "updatedAt": "2024-02-06T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_35",
+    "name": "Air Max 1",
+    "brand": "Nike",
+    "price": 110,
+    "description": "The Nike Air Max 1 is the original Air Max shoe that started it all. Classic design with visible Air-Sole unit and timeless style.",
+    "images": [
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    ],
+    "sizes": ["7", "8", "9", "10", "11", "12"],
+    "colors": ["White/Red", "Black/White", "Navy"],
+    "category": "lifestyle",
+    "stockQuantity": 50,
+    "featured": true,
+    "inStock": true,
+    "createdAt": "2024-02-07T10:00:00.000Z",
+    "updatedAt": "2024-02-07T10:00:00.000Z"
   }
 ]

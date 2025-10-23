@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { useAuth } from './AuthContext';
+import api from '../services/api';
 
 // Types
 export interface CartItem {
@@ -30,14 +32,31 @@ type CartAction =
   | { type: 'ADD_ITEM'; payload: Omit<CartItem, 'quantity'> }
   | { type: 'REMOVE_ITEM'; payload: { id: string; size: string; color: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { id: string; size: string; color: string; quantity: number } }
-  | { type: 'CLEAR_CART' };
+  | { type: 'CLEAR_CART' }
+  | { type: 'LOAD_CART'; payload: CartState };
 
-// Initial State
-const initialState: CartState = {
-  items: [],
-  total: 0,
-  itemCount: 0,
+// LocalStorage key
+const CART_STORAGE_KEY = 'mini-shop-cart';
+
+// Load cart from localStorage
+const loadCartFromStorage = (): CartState => {
+  try {
+    const storedCart = localStorage.getItem(CART_STORAGE_KEY);
+    if (storedCart) {
+      return JSON.parse(storedCart);
+    }
+  } catch (error) {
+    console.error('Error loading cart from localStorage:', error);
+  }
+  return {
+    items: [],
+    total: 0,
+    itemCount: 0,
+  };
 };
+
+// Initial State - load from localStorage
+const initialState: CartState = loadCartFromStorage();
 
 // Reducer
 const cartReducer = (state: CartState, action: CartAction): CartState => {
@@ -112,7 +131,14 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
     }
 
     case 'CLEAR_CART':
-      return initialState;
+      return {
+        items: [],
+        total: 0,
+        itemCount: 0,
+      };
+
+    case 'LOAD_CART':
+      return action.payload;
 
     default:
       return state;
@@ -125,21 +151,163 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 // Provider
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
+  const { user } = useAuth();
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [isSynced, setIsSynced] = React.useState(false);
 
-  const addItem = (item: Omit<CartItem, 'quantity'>) => {
-    dispatch({ type: 'ADD_ITEM', payload: item });
+  // Загрузка корзины при входе пользователя
+  useEffect(() => {
+    const loadCartFromServer = async () => {
+      if (user && !isSynced) {
+        try {
+          setIsLoading(true);
+          const userId = user._id; // Используем _id из MongoDB
+          console.log('📥 Loading cart from server for user:', userId);
+          
+          const response = await api.get('/cart');
+          if (response.data.success) {
+            const serverCart = response.data.data;
+            
+            // Синхронизируем localStorage с сервером при входе
+            const localCart = loadCartFromStorage();
+            if (localCart.items.length > 0) {
+              console.log('🔄 Syncing local cart with server...');
+              await api.post('/cart/sync', { items: localCart.items });
+              localStorage.removeItem(CART_STORAGE_KEY);
+              
+              // Перезагружаем корзину после синхронизации
+              const updatedResponse = await api.get('/cart');
+              if (updatedResponse.data.success) {
+                dispatch({ type: 'LOAD_CART', payload: updatedResponse.data.data });
+              }
+            } else {
+              dispatch({ type: 'LOAD_CART', payload: serverCart });
+            }
+            
+            setIsSynced(true);
+            console.log('✅ Cart loaded from server:', serverCart.itemCount, 'items');
+          }
+        } catch (error) {
+          console.error('❌ Error loading cart from server:', error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadCartFromServer();
+  }, [user, isSynced]);
+
+  // Сохранение корзины при изменениях
+  useEffect(() => {
+    const saveCart = async () => {
+      if (isLoading) return;
+
+      if (user) {
+        // Пользователь авторизован - ничего не делаем, API вызовы уже обновили сервер
+        console.log('💾 Cart auto-saved to server:', state.itemCount, 'items');
+      } else {
+        // Гость - сохраняем в localStorage
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state));
+          console.log('💾 Cart saved to localStorage:', state.itemCount, 'items');
+        } catch (error) {
+          console.error('Error saving cart to localStorage:', error);
+        }
+      }
+    };
+
+    saveCart();
+  }, [state, user, isLoading]);
+
+  const addItem = async (item: Omit<CartItem, 'quantity'>) => {
+    if (user) {
+      try {
+        const response = await api.post('/cart/item', {
+          productId: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          size: item.size,
+          color: item.color,
+          quantity: 1
+        });
+        
+        if (response.data.success) {
+          dispatch({ type: 'LOAD_CART', payload: response.data.data });
+          console.log('✅ Item added to server cart');
+        }
+      } catch (error) {
+        console.error('❌ Error adding item to server cart:', error);
+        // Fallback to local
+        dispatch({ type: 'ADD_ITEM', payload: item });
+      }
+    } else {
+      dispatch({ type: 'ADD_ITEM', payload: item });
+    }
   };
 
-  const removeItem = (id: string, size: string, color: string) => {
-    dispatch({ type: 'REMOVE_ITEM', payload: { id, size, color } });
+  const removeItem = async (id: string, size: string, color: string) => {
+    if (user) {
+      try {
+        const response = await api.delete('/cart/item', {
+          data: { productId: id, size, color }
+        });
+        
+        if (response.data.success) {
+          dispatch({ type: 'LOAD_CART', payload: response.data.data });
+          console.log('✅ Item removed from server cart');
+        }
+      } catch (error) {
+        console.error('❌ Error removing item from server cart:', error);
+        // Fallback to local
+        dispatch({ type: 'REMOVE_ITEM', payload: { id, size, color } });
+      }
+    } else {
+      dispatch({ type: 'REMOVE_ITEM', payload: { id, size, color } });
+    }
   };
 
-  const updateQuantity = (id: string, size: string, color: string, quantity: number) => {
-    dispatch({ type: 'UPDATE_QUANTITY', payload: { id, size, color, quantity } });
+  const updateQuantity = async (id: string, size: string, color: string, quantity: number) => {
+    if (user) {
+      try {
+        const response = await api.put('/cart/item', {
+          productId: id,
+          size,
+          color,
+          quantity
+        });
+        
+        if (response.data.success) {
+          dispatch({ type: 'LOAD_CART', payload: response.data.data });
+          console.log('✅ Cart quantity updated on server');
+        }
+      } catch (error) {
+        console.error('❌ Error updating cart on server:', error);
+        // Fallback to local
+        dispatch({ type: 'UPDATE_QUANTITY', payload: { id, size, color, quantity } });
+      }
+    } else {
+      dispatch({ type: 'UPDATE_QUANTITY', payload: { id, size, color, quantity } });
+    }
   };
 
-  const clearCart = () => {
-    dispatch({ type: 'CLEAR_CART' });
+  const clearCart = async () => {
+    if (user) {
+      try {
+        const response = await api.delete('/cart');
+        if (response.data.success) {
+          dispatch({ type: 'CLEAR_CART' });
+          console.log('✅ Cart cleared on server');
+        }
+      } catch (error) {
+        console.error('❌ Error clearing cart on server:', error);
+        // Fallback to local
+        dispatch({ type: 'CLEAR_CART' });
+      }
+    } else {
+      dispatch({ type: 'CLEAR_CART' });
+    }
   };
 
   const value: CartContextType = {
@@ -161,3 +329,5 @@ export const useCart = (): CartContextType => {
   }
   return context;
 };
+
+

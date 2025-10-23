@@ -1,13 +1,18 @@
-const { usersDB } = require('../utils/jsonDB');
+const { User } = require('../models');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
-// Регистрация пользователя
+// Generate unique ID
+const generateId = () => {
+  return 'user_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+};
+
+// User registration
 const register = async (req, res) => {
   try {
     const { name, email, password, phone, address } = req.body;
 
-    // Валидация
+    // Validation
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -15,8 +20,8 @@ const register = async (req, res) => {
       });
     }
 
-    // Проверка существования пользователя
-    const existingUser = await usersDB.findByEmail(email);
+    // Check if user exists
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
         success: false,
@@ -24,11 +29,12 @@ const register = async (req, res) => {
       });
     }
 
-    // Хеширование пароля
+    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Создание пользователя
-    const user = await usersDB.create({
+    // Create user
+    const user = await User.create({
+      _id: generateId(),
       name,
       email,
       password: hashedPassword,
@@ -36,26 +42,36 @@ const register = async (req, res) => {
       address: address || ''
     });
 
-    // Генерация токена
+    // Generate token
     const token = jwt.sign(
       { id: user._id, email: user.email, type: 'user' },
       process.env.JWT_SECRET,
       { expiresIn: '30d' }
     );
 
-    // Удаляем пароль из ответа
-    const { password: _, ...userWithoutPassword } = user;
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    };
+
+    console.log('✅ User registered:', user.email);
 
     res.status(201).json({
       success: true,
       message: 'Registration successful',
       data: {
         token,
-        user: userWithoutPassword
+        user: userResponse
       }
     });
   } catch (error) {
-    console.error('Registration error:', error);
+    console.error('❌ Registration error:', error);
     res.status(500).json({
       success: false,
       message: 'Error during registration',
@@ -64,7 +80,7 @@ const register = async (req, res) => {
   }
 };
 
-// Вход пользователя
+// User login
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -76,8 +92,8 @@ const login = async (req, res) => {
       });
     }
 
-    // Поиск пользователя
-    const user = await usersDB.findByEmail(email);
+    // Find user
+    const user = await User.findOne({ email });
     
     if (!user) {
       return res.status(401).json({
@@ -86,7 +102,7 @@ const login = async (req, res) => {
       });
     }
 
-    // Проверка пароля
+    // Verify password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     
     if (!isPasswordValid) {
@@ -96,26 +112,36 @@ const login = async (req, res) => {
       });
     }
 
-    // Генерация токена
+    // Generate token
     const token = jwt.sign(
       { id: user._id, email: user.email, type: 'user' },
       process.env.JWT_SECRET,
       { expiresIn: '30d' }
     );
 
-    // Удаляем пароль из ответа
-    const { password: _, ...userWithoutPassword } = user;
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    };
+
+    console.log('✅ User logged in:', user.email);
 
     res.json({
       success: true,
       message: 'Login successful',
       data: {
         token,
-        user: userWithoutPassword
+        user: userResponse
       }
     });
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('❌ Login error:', error);
     res.status(500).json({
       success: false,
       message: 'Error during login',
@@ -124,10 +150,10 @@ const login = async (req, res) => {
   }
 };
 
-// Получить профиль пользователя
+// Get user profile
 const getProfile = async (req, res) => {
   try {
-    const user = await usersDB.findById(req.user.id);
+    const user = await User.findOne({ _id: req.user.id });
     
     if (!user) {
       return res.status(404).json({
@@ -136,15 +162,23 @@ const getProfile = async (req, res) => {
       });
     }
 
-    // Удаляем пароль из ответа
-    const { password, ...userWithoutPassword } = user;
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    };
 
     res.json({
       success: true,
-      data: userWithoutPassword
+      data: userResponse
     });
   } catch (error) {
-    console.error('Get profile error:', error);
+    console.error('❌ Get profile error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching profile',
@@ -153,17 +187,12 @@ const getProfile = async (req, res) => {
   }
 };
 
-// Обновить профиль пользователя
+// Update user profile
 const updateProfile = async (req, res) => {
   try {
     const { name, phone, address } = req.body;
     
-    const updateData = {};
-    if (name) updateData.name = name;
-    if (phone !== undefined) updateData.phone = phone;
-    if (address !== undefined) updateData.address = address;
-
-    const user = await usersDB.update(req.user.id, updateData);
+    const user = await User.findOne({ _id: req.user.id });
     
     if (!user) {
       return res.status(404).json({
@@ -172,16 +201,33 @@ const updateProfile = async (req, res) => {
       });
     }
 
-    // Удаляем пароль из ответа
-    const { password, ...userWithoutPassword } = user;
+    // Update fields
+    if (name !== undefined) user.name = name;
+    if (phone !== undefined) user.phone = phone;
+    if (address !== undefined) user.address = address;
+
+    await user.save();
+
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    };
+
+    console.log('✅ Profile updated:', user.email);
 
     res.json({
       success: true,
       message: 'Profile updated successfully',
-      data: userWithoutPassword
+      data: userResponse
     });
   } catch (error) {
-    console.error('Update profile error:', error);
+    console.error('❌ Update profile error:', error);
     res.status(500).json({
       success: false,
       message: 'Error updating profile',
@@ -196,4 +242,3 @@ module.exports = {
   getProfile,
   updateProfile
 };
-

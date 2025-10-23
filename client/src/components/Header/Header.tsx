@@ -1,13 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { productAPI } from '../../services/api';
+import Logo from '../Logo/Logo';
 import './Header.css';
+
+interface Product {
+  _id: string;
+  name: string;
+  brand: string;
+  price: number;
+  images: string[];
+  category: string;
+}
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { state } = useCart();
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
@@ -18,7 +35,100 @@ const Header: React.FC = () => {
 
   const toggleSearch = () => {
     setIsSearchOpen(!isSearchOpen);
+    if (!isSearchOpen) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 100);
+    } else {
+      setSearchQuery('');
+      setSearchResults([]);
+      setShowResults(false);
+    }
   };
+
+  // Search functionality
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    
+    if (query.trim().length < 2) {
+      setSearchResults([]);
+      setShowResults(false);
+      return;
+    }
+
+    // Clear previous timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // Set new timeout for debounced search
+    searchTimeoutRef.current = setTimeout(async () => {
+      await performSearch(query);
+    }, 300);
+  };
+
+  const performSearch = async (query: string) => {
+    try {
+      setIsSearching(true);
+      const response = await productAPI.getProducts({ 
+        search: query,
+        limit: 8 
+      });
+      setSearchResults(response.data.data);
+      setShowResults(true);
+    } catch (error) {
+      console.error('Search error:', error);
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery('');
+      setSearchResults([]);
+      setShowResults(false);
+      setIsSearchOpen(false);
+    }
+  };
+
+  const handleProductClick = (productId: string) => {
+    navigate(`/product/${productId}`);
+    setSearchQuery('');
+    setSearchResults([]);
+    setShowResults(false);
+    setIsSearchOpen(false);
+  };
+
+  // Close search when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isSearchOpen && !(event.target as Element).closest('.search-bar')) {
+        setShowResults(false);
+      }
+    };
+
+    if (isSearchOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isSearchOpen]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleCartClick = () => {
     navigate('/cart');
@@ -39,15 +149,15 @@ const Header: React.FC = () => {
       <div className="container">
         <div className="header-content">
           {/* Logo */}
-          <Link to="/" className="logo">
-            <div className="logo-icon">NIKE</div>
+          <Link to="/" className="header-logo-link">
+            <Logo size="medium" variant="light" />
           </Link>
 
           {/* Navigation */}
           <nav className={`nav ${isMenuOpen ? 'nav-open' : ''}`}>
             <ul className="nav-list">
               <li className="nav-item">
-                <Link to="/" className="nav-link">New & Featured</Link>
+                <Link to="/" className="nav-link">HOME</Link>
               </li>
               <li className="nav-item">
                 <Link to="/category/men" className="nav-link">Men</Link>
@@ -189,14 +299,28 @@ const Header: React.FC = () => {
         {/* Search Bar */}
         {isSearchOpen && (
           <div className="search-bar">
-            <div className="search-container">
+            <form className="search-container" onSubmit={handleSearchSubmit}>
               <input 
+                ref={searchInputRef}
                 type="text" 
                 placeholder="Search for products..." 
                 className="search-input"
+                value={searchQuery}
+                onChange={handleSearchChange}
                 autoFocus
               />
-              <button className="search-close" onClick={toggleSearch}>
+              <button type="submit" className="search-submit" aria-label="Search">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path 
+                    d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" 
+                    stroke="currentColor" 
+                    strokeWidth="2" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              <button type="button" className="search-close" onClick={toggleSearch}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path 
                     d="M18 6L6 18M6 6L18 18" 
@@ -207,7 +331,76 @@ const Header: React.FC = () => {
                   />
                 </svg>
               </button>
-            </div>
+            </form>
+            
+            {/* Search Results */}
+            {showResults && (
+              <div className="search-results">
+                {isSearching ? (
+                  <div className="search-loading">
+                    <div className="search-spinner"></div>
+                    <span>Searching...</span>
+                  </div>
+                ) : searchResults.length > 0 ? (
+                  <>
+                    <div className="search-results-header">
+                      <span className="search-results-count">
+                        {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} found
+                      </span>
+                    </div>
+                    <div className="search-results-list">
+                      {searchResults.map((product) => (
+                        <div 
+                          key={product._id}
+                          className="search-result-item"
+                          onClick={() => handleProductClick(product._id)}
+                        >
+                          <div className="search-result-image">
+                            <img 
+                              src={product.images[0] || 'https://via.placeholder.com/100x100/000000/FFFFFF?text=No+Image'} 
+                              alt={product.name}
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = 'https://via.placeholder.com/100x100/000000/FFFFFF?text=No+Image';
+                              }}
+                            />
+                          </div>
+                          <div className="search-result-info">
+                            <div className="search-result-name">{product.name}</div>
+                            <div className="search-result-brand">{product.brand}</div>
+                            <div className="search-result-price">${product.price}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {searchResults.length >= 8 && (
+                      <div className="search-results-footer">
+                        <button 
+                          type="submit"
+                          className="search-view-all"
+                          onClick={handleSearchSubmit}
+                        >
+                          View all results for "{searchQuery}"
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : searchQuery.trim().length >= 2 ? (
+                  <div className="search-no-results">
+                    <div className="search-no-results-icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <div className="search-no-results-text">
+                      <div className="search-no-results-title">No products found</div>
+                      <div className="search-no-results-subtitle">
+                        Try searching with different keywords
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -1,4 +1,9 @@
-const { ordersDB, productsDB } = require('../utils/jsonDB');
+const { Order, Product } = require('../models');
+
+// Generate unique ID
+const generateId = () => {
+  return 'order_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+};
 
 // Create new order
 const createOrder = async (req, res) => {
@@ -18,10 +23,10 @@ const createOrder = async (req, res) => {
     const orderItems = [];
 
     for (const item of items) {
-      const product = await productsDB.findById(item.productId);
+      const product = await Product.findOne({ _id: item.productId });
       
       if (product) {
-        const itemTotal = product.price * item.quantity;
+        const itemTotal = parseFloat(product.price) * parseInt(item.quantity);
         totalAmount += itemTotal;
 
         orderItems.push({
@@ -32,24 +37,30 @@ const createOrder = async (req, res) => {
           quantity: item.quantity,
           size: item.size,
           color: item.color,
-          price: product.price
+          price: parseFloat(product.price)
         });
       }
     }
 
     // Create order
     const orderData = {
-      customer,
+      _id: generateId(),
+      customerName: customer.name,
+      customerEmail: customer.email,
+      customerPhone: customer.phone,
+      shippingAddress: customer.address,
       items: orderItems,
       totalAmount,
       paymentMethod,
       notes: notes || '',
       status: 'pending',
       // Add userId if user is authenticated
-      userId: req.user ? req.user._id : null
+      userId: req.user ? req.user.id : null
     };
 
-    const order = await ordersDB.create(orderData);
+    const order = await Order.create(orderData);
+
+    console.log('✅ Order created:', order._id);
 
     res.status(201).json({
       success: true,
@@ -57,7 +68,7 @@ const createOrder = async (req, res) => {
       data: order
     });
   } catch (error) {
-    console.error('Create order error:', error);
+    console.error('❌ Create order error:', error);
     res.status(500).json({
       success: false,
       message: 'Error creating order',
@@ -71,30 +82,37 @@ const getOrders = async (req, res) => {
   try {
     const { status, page = 1, limit = 20 } = req.query;
 
-    const query = {};
-    if (status) query.status = status;
-
-    let orders = await ordersDB.find(query);
+    const filter = {};
+    if (status) filter.status = status;
 
     // Pagination
-    const total = orders.length;
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const paginatedOrders = orders.slice(skip, skip + parseInt(limit));
-    const totalPages = Math.ceil(total / parseInt(limit));
+
+    const [orders, count] = await Promise.all([
+      Order.find(filter)
+        .sort({ createdAt: -1 })
+        .limit(parseInt(limit))
+        .skip(skip),
+      Order.countDocuments(filter)
+    ]);
+
+    const totalPages = Math.ceil(count / parseInt(limit));
+
+    console.log(`📦 Fetched ${orders.length} orders (page ${page}/${totalPages})`);
 
     res.json({
       success: true,
-      data: paginatedOrders,
+      data: orders,
       pagination: {
         currentPage: parseInt(page),
         totalPages,
-        totalOrders: total,
+        totalOrders: count,
         hasNext: parseInt(page) < totalPages,
         hasPrev: parseInt(page) > 1
       }
     });
   } catch (error) {
-    console.error('Get orders error:', error);
+    console.error('❌ Get orders error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching orders',
@@ -106,7 +124,7 @@ const getOrders = async (req, res) => {
 // Get single order by ID (admin only)
 const getOrderById = async (req, res) => {
   try {
-    const order = await ordersDB.findById(req.params.id);
+    const order = await Order.findOne({ _id: req.params.id });
 
     if (!order) {
       return res.status(404).json({
@@ -115,12 +133,14 @@ const getOrderById = async (req, res) => {
       });
     }
 
+    console.log('📦 Order fetched:', order._id);
+
     res.json({
       success: true,
       data: order
     });
   } catch (error) {
-    console.error('Get order error:', error);
+    console.error('❌ Get order error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching order',
@@ -149,7 +169,7 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
-    const order = await ordersDB.updateStatus(req.params.id, status);
+    const order = await Order.findOne({ _id: req.params.id });
 
     if (!order) {
       return res.status(404).json({
@@ -158,13 +178,18 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
+    order.status = status;
+    await order.save();
+
+    console.log('✅ Order status updated:', order._id, 'to', status);
+
     res.json({
       success: true,
       message: 'Order status updated successfully',
       data: order
     });
   } catch (error) {
-    console.error('Update order status error:', error);
+    console.error('❌ Update order status error:', error);
     res.status(500).json({
       success: false,
       message: 'Error updating order status',
@@ -176,11 +201,11 @@ const updateOrderStatus = async (req, res) => {
 // Get order statistics (admin only)
 const getOrderStats = async (req, res) => {
   try {
-    const orders = await ordersDB.find({});
+    const orders = await Order.find();
 
     const stats = {
       totalOrders: orders.length,
-      totalRevenue: orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0),
+      totalRevenue: orders.reduce((sum, order) => sum + parseFloat(order.totalAmount || 0), 0),
       pendingOrders: orders.filter(o => o.status === 'pending').length,
       confirmedOrders: orders.filter(o => o.status === 'confirmed').length,
       shippedOrders: orders.filter(o => o.status === 'shipped').length,
@@ -188,12 +213,14 @@ const getOrderStats = async (req, res) => {
       cancelledOrders: orders.filter(o => o.status === 'cancelled').length
     };
 
+    console.log('📊 Order stats:', stats.totalOrders, 'orders, $', stats.totalRevenue.toFixed(2), 'revenue');
+
     res.json({
       success: true,
       data: stats
     });
   } catch (error) {
-    console.error('Get order stats error:', error);
+    console.error('❌ Get order stats error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching order statistics',
@@ -205,9 +232,12 @@ const getOrderStats = async (req, res) => {
 // Get user's orders (authenticated user)
 const getUserOrders = async (req, res) => {
   try {
-    console.log('📦 Fetching orders for user:', req.user._id);
+    console.log('📦 Fetching orders for user:', req.user.id);
     
-    const orders = await ordersDB.findByUserId(req.user._id);
+    const orders = await Order.find({ userId: req.user.id })
+      .sort({ createdAt: -1 });
+
+    console.log(`✅ Found ${orders.length} orders for user ${req.user.id}`);
 
     res.json({
       success: true,
@@ -215,7 +245,7 @@ const getUserOrders = async (req, res) => {
       total: orders.length
     });
   } catch (error) {
-    console.error('Get user orders error:', error);
+    console.error('❌ Get user orders error:', error);
     res.status(500).json({
       success: false,
       message: 'Error fetching user orders',

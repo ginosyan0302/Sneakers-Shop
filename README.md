@@ -8,7 +8,9 @@ A modern, minimalist e-commerce platform for sports shoes, inspired by Nike's de
 - **Modern UI/UX**: Clean, Nike-inspired design with responsive layout
 - **Product Catalog**: Browse and filter products by category, brand, price
 - **Product Details**: Detailed product pages with image galleries
+- **User Authentication**: Register, login, and manage personal profile
 - **Shopping Cart**: Add/remove items, quantity management
+- **Order History**: Track all your orders with status updates
 - **Checkout Process**: Simple order form with customer information
 - **Search**: Find products quickly with search functionality
 
@@ -30,7 +32,8 @@ A modern, minimalist e-commerce platform for sports shoes, inspired by Nike's de
 
 ### Backend
 - **Node.js** with Express.js
-- **MongoDB** with Mongoose ODM
+- **MongoDB** database
+- **Mongoose ODM** for database operations
 - **JWT** for authentication
 - **Multer** for file uploads
 - **bcryptjs** for password hashing
@@ -46,8 +49,10 @@ A modern, minimalist e-commerce platform for sports shoes, inspired by Nike's de
 
 ### Prerequisites
 - Node.js (v16 or higher)
-- MongoDB (local or MongoDB Atlas)
+- MongoDB (v5.0 or higher)
 - npm or yarn
+
+📖 **See detailed MongoDB setup guide:** [INSTALL_MONGODB_WINDOWS.md](INSTALL_MONGODB_WINDOWS.md)
 
 ### 1. Clone the repository
 ```bash
@@ -61,17 +66,47 @@ cd mini-shop
 npm install
 
 # Install client dependencies
-cd client
-npm install
-cd ..
+npm run install-client
 ```
 
-### 3. Environment Setup
-Create a `config.env` file in the root directory:
+### 3. MongoDB Setup
+
+#### Easy Installation (Windows):
+```bash
+# Run automatic MongoDB installer
+install-mongodb-auto.bat
+```
+
+This will:
+- Download MongoDB Community Edition
+- Guide you through installation
+- Create necessary directories
+- Start MongoDB service
+- Test the connection
+
+#### Manual Installation:
+1. Download MongoDB from [mongodb.com](https://www.mongodb.com/try/download/community)
+2. Run installer and select "Complete" installation
+3. Install MongoDB as a Windows Service
+4. MongoDB will be available at `mongodb://localhost:27017`
+
+#### Check MongoDB Status:
+```bash
+check-mongodb.bat
+```
+
+📖 **Detailed guide:** [INSTALL_MONGODB_WINDOWS.md](INSTALL_MONGODB_WINDOWS.md)
+
+### 4. Environment Setup
+
+The `config.env` file is already configured for local MongoDB:
 
 ```env
-# Database
-MONGODB_URI=mongodb://localhost:27017/mini-shop
+# MongoDB Database
+MONGODB_URI=mongodb://localhost:27017/mini_shop
+
+# For MongoDB Atlas (cloud), use:
+# MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/mini_shop
 
 # Server
 PORT=5000
@@ -91,7 +126,28 @@ MAX_FILE_SIZE=5242880
 UPLOAD_PATH=./uploads
 ```
 
-### 4. Start the application
+### 5. Database Setup
+
+Seed the database with sample data:
+
+```bash
+# Test MongoDB connection
+npm run db:test
+
+# Seed database with products, users, and orders
+npm run db:setup
+
+# Or manually:
+npm run db:seed
+```
+
+This will create:
+- ✅ 17 sample products (sports shoes)
+- ✅ Default admin account
+- ✅ Sample users
+- ✅ Sample orders
+
+### 6. Start the application
 ```bash
 # Development mode (runs both frontend and backend)
 npm run dev
@@ -110,11 +166,16 @@ npm run client
 - **Backend API**: http://localhost:5000/api
 - **Admin Panel**: http://localhost:3000/admin
 
-## 👤 Default Admin Credentials
+## 👤 Default Credentials
 
+### Admin Access
 - **Username**: admin
 - **Password**: admin123
 - **Email**: admin@minishop.com
+
+### Test User
+- **Email**: test@example.com
+- **Password**: test123
 
 > ⚠️ **Important**: Change these credentials in production!
 
@@ -126,40 +187,52 @@ mini-shop/
 │   ├── src/
 │   │   ├── components/     # Reusable components
 │   │   ├── pages/         # Page components
-│   │   ├── context/       # React Context
+│   │   ├── context/       # React Context (Auth, Cart)
 │   │   ├── services/      # API services
 │   │   └── utils/         # Utility functions
 │   └── public/            # Static assets
 ├── server/                # Express backend
-│   ├── models/           # MongoDB models
+│   ├── models/           # Mongoose models
 │   ├── routes/           # API routes
 │   ├── controllers/      # Route controllers
-│   └── middleware/       # Custom middleware
+│   ├── middleware/       # Custom middleware
+│   ├── config/           # Database configuration
+│   └── seeders/          # Database seeders
+├── data/                 # JSON seed data
 ├── uploads/              # Uploaded images
-├── public/               # Static files
-└── config.env           # Environment variables
+├── config.env           # Environment variables
+└── README.md            # This file
 ```
 
 ## 🔧 API Endpoints
 
 ### Products
-- `GET /api/products` - Get all products
+- `GET /api/products` - Get all products (with filters, pagination)
 - `GET /api/products/:id` - Get single product
 - `GET /api/products/featured` - Get featured products
+- `GET /api/products/categories` - Get categories and brands
 - `POST /api/products` - Create product (admin)
 - `PUT /api/products/:id` - Update product (admin)
 - `DELETE /api/products/:id` - Delete product (admin)
 
+### Users
+- `POST /api/users/register` - User registration
+- `POST /api/users/login` - User login
+- `GET /api/users/profile` - Get user profile (protected)
+- `PUT /api/users/profile` - Update user profile (protected)
+
 ### Orders
 - `POST /api/orders` - Create order
 - `GET /api/orders` - Get all orders (admin)
+- `GET /api/orders/my-orders` - Get user's orders (protected)
 - `GET /api/orders/:id` - Get single order (admin)
 - `PUT /api/orders/:id/status` - Update order status (admin)
+- `GET /api/orders/stats` - Get order statistics (admin)
 
 ### Admin
 - `POST /api/admin/login` - Admin login
-- `GET /api/admin/profile` - Get admin profile
-- `PUT /api/admin/profile` - Update admin profile
+- `GET /api/admin/profile` - Get admin profile (protected)
+- `PUT /api/admin/profile` - Update admin profile (protected)
 
 ## 🎨 Design System
 
@@ -177,42 +250,118 @@ mini-shop/
 - **Captions**: 14px
 
 ### Components
-- **Buttons**: 44px+ height, rounded corners
-- **Cards**: 12px border radius
+- **Buttons**: 44px+ height, rounded corners (12px)
+- **Cards**: 12px border radius, shadow on hover
 - **Spacing**: 16px, 24px, 32px grid system
+- **Hover Effects**: Smooth transitions (0.3s)
+
+## 🔍 Available Scripts
+
+### Backend
+- `npm run server` - Start backend server
+- `npm run dev` - Start both frontend and backend
+- `npm run db:test` - Test MongoDB connection
+- `npm run db:seed` - Seed database with sample data
+- `npm run db:setup` - Seed database
+- `npm run db:reset` - Clear and reseed database
+
+### Frontend
+- `npm run client` - Start frontend dev server
+- `npm run build` - Build frontend for production
+- `npm run install-client` - Install frontend dependencies
 
 ## 🚀 Deployment
 
 ### Production Build
 ```bash
 # Build frontend
-cd client
 npm run build
-cd ..
+
+# Set environment variables
+NODE_ENV=production
+MONGODB_URI=your-production-mongodb-uri
 
 # Start production server
 npm start
 ```
 
+### MongoDB Cloud (Atlas)
+For production, use MongoDB Atlas (free tier available):
+
+1. Create account at [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas)
+2. Create a free cluster
+3. Get connection string
+4. Update `config.env`:
+   ```env
+   MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/mini_shop
+   ```
+
 ### Environment Variables for Production
 ```env
 NODE_ENV=production
 MONGODB_URI=your-production-mongodb-uri
-JWT_SECRET=your-production-jwt-secret
+JWT_SECRET=your-production-jwt-secret-change-this
 PORT=5000
 ```
 
-## 🧪 Testing
+## 🧪 Database Schema
 
-```bash
-# Run tests (when implemented)
-npm test
+### Collections
 
-# Run linting
-npm run lint
+#### products
+```javascript
+{
+  _id: String,
+  name: String,
+  brand: String,
+  price: Number,
+  originalPrice: Number,
+  discount: Number,
+  description: String,
+  images: [String],
+  sizes: [String],
+  colors: [String],
+  category: String,
+  stockQuantity: Number,
+  featured: Boolean,
+  inStock: Boolean,
+  onSale: Boolean,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
 
-# Run build check
-npm run build
+#### users
+```javascript
+{
+  _id: String,
+  name: String,
+  email: String (unique),
+  password: String (hashed),
+  phone: String,
+  address: String,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+#### orders
+```javascript
+{
+  _id: String,
+  userId: String (ref: User),
+  customerName: String,
+  customerEmail: String,
+  customerPhone: String,
+  shippingAddress: String,
+  items: Array,
+  totalAmount: Number,
+  paymentMethod: String,
+  status: String,
+  notes: String,
+  createdAt: Date,
+  updatedAt: Date
+}
 ```
 
 ## 📝 Development Guidelines
@@ -223,13 +372,50 @@ npm run build
 - Use functional components with hooks
 - Implement proper error handling
 - Write clean, readable code
+- Add meaningful console logs for debugging
 
 ### Security Best Practices
 - Validate all inputs
 - Use HTTPS in production
 - Implement rate limiting
 - Sanitize user data
+- Hash passwords with bcrypt
 - Use environment variables for secrets
+- Implement JWT token expiration
+
+## 🛠️ Troubleshooting
+
+### MongoDB Connection Issues
+1. Check if MongoDB is running:
+   ```bash
+   check-mongodb.bat
+   ```
+
+2. Test connection:
+   ```bash
+   npm run db:test
+   ```
+
+3. Start MongoDB service:
+   ```bash
+   net start MongoDB
+   ```
+
+### Port Conflicts
+- Backend runs on port 5000
+- Frontend runs on port 3000
+- Make sure these ports are available
+
+### Common Errors
+
+**"Cannot connect to MongoDB"**
+- Ensure MongoDB service is running
+- Check `MONGODB_URI` in config.env
+- Verify port 27017 is not blocked
+
+**"Module not found"**
+- Run `npm install` in root directory
+- Run `npm run install-client` for frontend
 
 ## 🤝 Contributing
 
@@ -245,14 +431,22 @@ This project is licensed under the MIT License.
 
 ## 🆘 Support
 
-For support, email support@minishop.com or create an issue in the repository.
+For support, create an issue in the repository or check the documentation:
+- [INSTALL_MONGODB_WINDOWS.md](INSTALL_MONGODB_WINDOWS.md) - MongoDB installation
+- [PROGRESS.md](PROGRESS.md) - Development progress
 
 ## 🔄 Version History
 
-- **v1.0.0** - Initial release with basic e-commerce functionality
+- **v2.0.0** - Migrated to MongoDB with Mongoose ODM
+- **v1.2.0** - Added user authentication and personal cabinet
 - **v1.1.0** - Added admin panel and order management
-- **v1.2.0** - Enhanced UI/UX with Nike-inspired design
+- **v1.0.0** - Initial release with basic e-commerce functionality
 
 ---
 
-**Built with ❤️ for the love of great design and functionality**
+**Built with ❤️ using modern web technologies**
+
+🌟 **Stack**: React + Node.js + Express + MongoDB  
+🎨 **Design**: Nike-inspired minimalist UI  
+🔒 **Security**: JWT authentication + input validation  
+📱 **Responsive**: Mobile-first design approach

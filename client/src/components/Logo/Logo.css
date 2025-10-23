@@ -1,0 +1,231 @@
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.logo:hover {
+  transform: scale(1.05) rotate(1deg);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
+}
+
+/* Размеры логотипа */
+.logo-small {
+  gap: 8px;
+}
+
+.logo-medium {
+  gap: 12px;
+}
+
+.logo-large {
+  gap: 16px;
+}
+
+/* Текст логотипа */
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  background: linear-gradient(45deg, #000000, #333333, #1a1a1a);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 3s ease-in-out infinite;
+}
+
+.logo-small .logo-text {
+  font-size: 16px;
+}
+
+.logo-medium .logo-text {
+  font-size: 20px;
+}
+
+.logo-large .logo-text {
+  font-size: 24px;
+}
+
+/* Светлый вариант (для темного фона) */
+.logo-light .logo-sole {
+  fill: #ffffff;
+  stroke: #ffffff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.logo-light .logo-upper {
+  fill: #ffffff;
+  stroke: #ffffff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.logo-light .logo-toe {
+  fill: #ffffff;
+  stroke: #ffffff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.logo-light .logo-detail {
+  stroke: #e0e0e0;
+}
+
+.logo-light .logo-lace {
+  fill: #ffffff;
+  stroke: #cccccc;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.logo-light .logo-heel {
+  fill: #ffffff;
+  stroke: #ffffff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.logo-light .logo-accent {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+}
+
+.logo-light .logo-text {
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Темный вариант (для светлого фона) */
+.logo-dark .logo-sole {
+  fill: #000000;
+  stroke: #000000;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.logo-dark .logo-upper {
+  fill: #000000;
+  stroke: #000000;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.logo-dark .logo-toe {
+  fill: #000000;
+  stroke: #000000;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.logo-dark .logo-detail {
+  stroke: #333333;
+}
+
+.logo-dark .logo-lace {
+  fill: #000000;
+  stroke: #333333;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.logo-dark .logo-heel {
+  fill: #000000;
+  stroke: #000000;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.logo-dark .logo-accent {
+  fill: #000000;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
+}
+
+.logo-dark .logo-text {
+  color: #000000;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Анимация при наведении */
+.logo:hover .logo-accent {
+  stroke: #333333;
+  filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.8));
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.logo:hover .logo-upper {
+  animation: sneakerBounce 0.6s ease;
+}
+
+.logo:hover .logo-swoosh {
+  animation: swooshGlow 1.5s ease-in-out infinite;
+}
+
+.logo:hover .logo-text {
+  animation: textShine 2s ease-in-out infinite;
+}
+
+@keyframes sneakerBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes swooshGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(0, 0, 0, 0.9));
+  }
+}
+
+@keyframes textShine {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .logo-text {
+    font-size: 16px;
+  }
+  
+  .logo {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-text {
+    display: none;
+  }
+}
+
