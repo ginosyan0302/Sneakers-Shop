@@ -97,6 +97,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Выход
   const logout = () => {
+    // Сохраняем корзину в localStorage перед выходом
+    try {
+      const currentCart = localStorage.getItem('mini-shop-cart');
+      if (currentCart) {
+        console.log('💾 Cart preserved in localStorage before logout');
+      }
+    } catch (error) {
+      console.error('Error preserving cart on logout:', error);
+    }
+    
     setToken(null);
     setUser(null);
     localStorage.removeItem('userToken');

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { adminAPI, orderAPI, productAPI } from '../../services/api';
+import { useCurrency } from '../../context/CurrencyContext';
 import './Admin.css';
 
 interface AdminStats {
@@ -32,6 +33,7 @@ interface Product {
 }
 
 const Admin: React.FC = () => {
+  const { formatPrice } = useCurrency();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loading, setLoading] = useState(false);
@@ -308,7 +310,7 @@ const Admin: React.FC = () => {
                     <div className="product-info">
                       <h3 className="product-name">{product.name}</h3>
                       <div className="product-brand">{product.brand}</div>
-                      <div className="product-price">${product.price.toFixed(2)}</div>
+                      <div className="product-price">{formatPrice(product.price)}</div>
                       <div className="product-stock">
                         Stock: {product.stockQuantity} units
                       </div>

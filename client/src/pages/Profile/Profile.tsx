@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import { userAPI } from '../../services/api';
 import './Profile.css';
 
@@ -24,6 +25,7 @@ interface Order {
 const Profile: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout, isAuthenticated, loading: authLoading } = useAuth();
+  const { formatPrice } = useCurrency();
   
   const [activeTab, setActiveTab] = useState<'profile' | 'orders'>('profile');
   const [orders, setOrders] = useState<Order[]>([]);
@@ -336,7 +338,7 @@ const Profile: React.FC = () => {
                               </p>
                             </div>
                             <div className="item-price">
-                              ${(item.price * item.quantity).toFixed(2)}
+                              {formatPrice(item.price * item.quantity)}
                             </div>
                           </div>
                         ))}

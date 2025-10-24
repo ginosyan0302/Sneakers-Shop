@@ -14,6 +14,7 @@ const getProducts = async (req, res) => {
       page = 1,
       limit = 12,
       category,
+      subcategory,
       brand,
       minPrice,
       maxPrice,
@@ -26,6 +27,10 @@ const getProducts = async (req, res) => {
     const filter = {};
     
     if (category) filter.category = category;
+    if (subcategory) {
+      // Case-insensitive subcategory search
+      filter.subcategory = { $regex: new RegExp(`^${subcategory}$`, 'i') };
+    }
     if (brand) filter.brand = brand;
     
     if (minPrice || maxPrice) {
@@ -324,14 +329,28 @@ const getCategories = async (req, res) => {
   try {
     const categories = await Product.distinct('category');
     const brands = await Product.distinct('brand');
+    
+    // Get subcategories for each main category
+    const subcategories = {};
+    for (const category of categories) {
+      const subs = await Product.distinct('subcategory', { 
+        category: category,
+        subcategory: { $ne: null }
+      });
+      if (subs.length > 0) {
+        subcategories[category] = subs;
+      }
+    }
 
     console.log(`📂 Categories: ${categories.length}, Brands: ${brands.length}`);
+    console.log(`📂 Subcategories:`, subcategories);
 
     res.json({
       success: true,
       data: {
         categories,
-        brands
+        brands,
+        subcategories
       }
     });
   } catch (error) {

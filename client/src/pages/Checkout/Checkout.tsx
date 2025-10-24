@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { orderAPI, formatPrice } from '../../services/api';
+import { useCurrency } from '../../context/CurrencyContext';
+import { orderAPI } from '../../services/api';
+import { getShippingDisplayText, getShippingDescription } from '../../utils/shipping';
 import './Checkout.css';
 
 const Checkout: React.FC = () => {
   const { state, clearCart } = useCart();
   const { user, isAuthenticated, login, register } = useAuth();
+  const { formatPrice } = useCurrency();
   const navigate = useNavigate();
   
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -442,7 +445,7 @@ const Checkout: React.FC = () => {
               </div>
               <div className="summary-row">
                 <span>Shipping:</span>
-                <span>Free</span>
+                <span>{getShippingDisplayText(state.total)}</span>
               </div>
               <div className="summary-row">
                 <span>Tax:</span>
@@ -451,8 +454,15 @@ const Checkout: React.FC = () => {
               <div className="summary-divider"></div>
               <div className="summary-row summary-total">
                 <span>Total:</span>
-                <span>{formatPrice(state.total)}</span>
+                <span>{formatPrice(state.totalWithShipping)}</span>
               </div>
+            </div>
+            
+            {/* Shipping Info */}
+            <div className="shipping-info">
+              <p className="shipping-description">
+                {getShippingDescription(state.total)}
+              </p>
             </div>
           </div>
         </div>

@@ -40,6 +40,17 @@ const orderSchema = new mongoose.Schema({
     required: [true, 'Total amount is required'],
     min: [0, 'Total amount cannot be negative']
   },
+  shippingCost: {
+    type: Number,
+    required: [true, 'Shipping cost is required'],
+    min: [0, 'Shipping cost cannot be negative'],
+    default: 0
+  },
+  subtotal: {
+    type: Number,
+    required: [true, 'Subtotal is required'],
+    min: [0, 'Subtotal cannot be negative']
+  },
   paymentMethod: {
     type: String,
     required: [true, 'Payment method is required'],

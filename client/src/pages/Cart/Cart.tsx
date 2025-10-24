@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { formatPrice } from '../../services/api';
+import { useCurrency } from '../../context/CurrencyContext';
+import { getShippingDisplayText, getShippingDescription } from '../../utils/shipping';
 import './Cart.css';
 
 const Cart: React.FC = () => {
   const { state, updateQuantity, removeItem, clearCart } = useCart();
+  const { formatPrice } = useCurrency();
 
   const handleQuantityChange = (id: string, size: string, color: string, newQuantity: number) => {
     if (newQuantity <= 0) {
@@ -130,7 +132,7 @@ const Cart: React.FC = () => {
               </div>
               <div className="summary-row">
                 <span>Shipping:</span>
-                <span>Free</span>
+                <span>{getShippingDisplayText(state.total)}</span>
               </div>
               <div className="summary-row">
                 <span>Tax:</span>
@@ -139,8 +141,15 @@ const Cart: React.FC = () => {
               <div className="summary-divider"></div>
               <div className="summary-row summary-total">
                 <span>Total:</span>
-                <span>{formatPrice(state.total)}</span>
+                <span>{formatPrice(state.totalWithShipping)}</span>
               </div>
+            </div>
+            
+            {/* Shipping Info */}
+            <div className="shipping-info">
+              <p className="shipping-description">
+                {getShippingDescription(state.total)}
+              </p>
             </div>
 
             <div className="summary-actions">

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { productAPI, formatPrice } from '../../services/api';
+import { useCurrency } from '../../context/CurrencyContext';
+import { productAPI } from '../../services/api';
 import './ProductDetail.css';
 
 interface Product {
@@ -24,6 +25,7 @@ const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const { formatPrice } = useCurrency();
   
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,7 +33,6 @@ const ProductDetail: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedImage, setSelectedImage] = useState<number>(0);
-  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -60,7 +61,7 @@ const ProductDetail: React.FC = () => {
     }
   };
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = () => {
     if (!product) return;
 
     if (!selectedSize || !selectedColor) {
@@ -73,26 +74,16 @@ const ProductDetail: React.FC = () => {
       return;
     }
 
-    setIsAddingToCart(true);
+    addItem({
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      image: product.images[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500',
+      size: selectedSize,
+      color: selectedColor,
+    });
 
-    try {
-      addItem({
-        id: product._id,
-        name: product.name,
-        price: product.price,
-        image: product.images[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500',
-        size: selectedSize,
-        color: selectedColor,
-      });
-
-      // Successfully added to cart - no notification needed
-      console.log('✅ Product added to cart:', product.name);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      alert('Failed to add to cart. Please try again.');
-    } finally {
-      setIsAddingToCart(false);
-    }
+    console.log('✅ Product added to cart:', product.name);
   };
 
   const handleBuyNow = () => {
@@ -245,14 +236,14 @@ const ProductDetail: React.FC = () => {
                   <button
                     className="btn btn-primary add-to-cart-btn"
                     onClick={handleAddToCart}
-                    disabled={isAddingToCart || !selectedSize || !selectedColor}
+                    disabled={!selectedSize || !selectedColor}
                   >
-                    {isAddingToCart ? 'Adding...' : 'Add to Cart'}
+                    Add to Cart
                   </button>
                   <button
                     className="btn btn-outline buy-now-btn"
                     onClick={handleBuyNow}
-                    disabled={isAddingToCart || !selectedSize || !selectedColor}
+                    disabled={!selectedSize || !selectedColor}
                   >
                     Buy Now
                   </button>

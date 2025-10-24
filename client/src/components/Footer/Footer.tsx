@@ -47,27 +47,14 @@ const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Support */}
+          {/* Policies */}
           <div className="footer-section">
-            <h3 className="footer-title">Support</h3>
+            <h3 className="footer-title">Policies</h3>
             <ul className="footer-links">
-              <li><a href="#">Size Guide</a></li>
-              <li><a href="#">Shipping Info</a></li>
-              <li><a href="#">Returns</a></li>
-              <li><a href="#">Contact Us</a></li>
-              <li><a href="#">FAQ</a></li>
-            </ul>
-          </div>
-
-          {/* Company */}
-          <div className="footer-section">
-            <h3 className="footer-title">Company</h3>
-            <ul className="footer-links">
-              <li><a href="#">About Us</a></li>
-              <li><a href="#">Careers</a></li>
-              <li><a href="#">Press</a></li>
-              <li><a href="#">Sustainability</a></li>
-              <li><Link to="/admin">Admin</Link></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms and Conditions</a></li>
+              <li><a href="#">Delivery Terms</a></li>
+              <li><a href="#">Refund Policy</a></li>
             </ul>
           </div>
 
@@ -95,12 +82,80 @@ const Footer: React.FC = () => {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <p className="copyright">
-              © 2024 Mini Shop. All rights reserved.
+              © 2025 Mini Shop. All rights reserved.
             </p>
-            <div className="footer-bottom-links">
-              <a href="#">Privacy Policy</a>
-              <a href="#">Terms of Service</a>
-              <a href="#">Cookie Policy</a>
+            <div className="payment-methods">
+              <div className="payment-method">
+                <svg width="48" height="30" viewBox="0 0 48 30" fill="none">
+                  <defs>
+                    <linearGradient id="visaGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#1A1F71"/>
+                      <stop offset="100%" stopColor="#2E3192"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="30" rx="6" fill="url(#visaGradient)"/>
+                  <rect x="2" y="2" width="44" height="26" rx="4" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  <text x="24" y="20" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold" fontFamily="Arial, sans-serif">VISA</text>
+                </svg>
+                <span>Visa</span>
+              </div>
+              <div className="payment-method">
+                <svg width="48" height="30" viewBox="0 0 48 30" fill="none">
+                  <defs>
+                    <linearGradient id="mastercardGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#EB001B"/>
+                      <stop offset="100%" stopColor="#F79E1B"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="30" rx="6" fill="url(#mastercardGradient)"/>
+                  <circle cx="18" cy="15" r="6" fill="rgba(255,255,255,0.9)"/>
+                  <circle cx="30" cy="15" r="6" fill="rgba(255,255,255,0.9)"/>
+                  <path d="M24 9c-3.3 0-6 2.7-6 6s2.7 6 6 6c3.3 0 6-2.7 6-6s-2.7-6-6-6z" fill="url(#mastercardGradient)"/>
+                </svg>
+                <span>Mastercard</span>
+              </div>
+              <div className="payment-method">
+                <svg width="48" height="30" viewBox="0 0 48 30" fill="none">
+                  <defs>
+                    <linearGradient id="paypalGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#0070BA"/>
+                      <stop offset="100%" stopColor="#009CDE"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="30" rx="6" fill="url(#paypalGradient)"/>
+                  <rect x="2" y="2" width="44" height="26" rx="4" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  <text x="24" y="20" textAnchor="middle" fill="white" fontSize="10" fontWeight="bold" fontFamily="Arial, sans-serif">PayPal</text>
+                </svg>
+                <span>PayPal</span>
+              </div>
+              <div className="payment-method">
+                <svg width="48" height="30" viewBox="0 0 48 30" fill="none">
+                  <defs>
+                    <linearGradient id="appleGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#000000"/>
+                      <stop offset="100%" stopColor="#333333"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="30" rx="6" fill="url(#appleGradient)"/>
+                  <rect x="2" y="2" width="44" height="26" rx="4" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1"/>
+                  <path d="M20 8h8v2h-8v-2zM20 12h6v1h-6v-1zM20 14h6v1h-6v-1zM20 16h6v1h-6v-1zM20 18h8v2h-8v-2z" fill="white"/>
+                </svg>
+                <span>Apple Pay</span>
+              </div>
+              <div className="payment-method">
+                <svg width="48" height="30" viewBox="0 0 48 30" fill="none">
+                  <defs>
+                    <linearGradient id="googleGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#4285F4"/>
+                      <stop offset="100%" stopColor="#34A853"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="30" rx="6" fill="url(#googleGradient)"/>
+                  <rect x="2" y="2" width="44" height="26" rx="4" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  <text x="24" y="20" textAnchor="middle" fill="white" fontSize="9" fontWeight="bold" fontFamily="Arial, sans-serif">Google Pay</text>
+                </svg>
+                <span>Google Pay</span>
+              </div>
             </div>
           </div>
         </div>

@@ -2,8 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { useWishlist } from '../../context/WishlistContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import { productAPI } from '../../services/api';
 import Logo from '../Logo/Logo';
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher';
 import './Header.css';
 
 interface Product {
@@ -23,14 +26,32 @@ const Header: React.FC = () => {
   const [searchResults, setSearchResults] = useState<Product[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const [subcategories, setSubcategories] = useState<{[key: string]: string[]}>({});
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { state } = useCart();
   const { user, isAuthenticated, logout } = useAuth();
+  const { state: wishlistState } = useWishlist();
+  const { formatPrice } = useCurrency();
   const navigate = useNavigate();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
+  };
+
+  const handleCategoryMouseEnter = (category: string) => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+    }
+    setHoveredCategory(category);
+  };
+
+  const handleCategoryMouseLeave = () => {
+    hoverTimeoutRef.current = setTimeout(() => {
+      setHoveredCategory(null);
+    }, 150);
   };
 
   const toggleSearch = () => {
@@ -121,11 +142,30 @@ const Header: React.FC = () => {
     };
   }, [isSearchOpen]);
 
-  // Cleanup timeout on unmount
+  // Load subcategories on mount
+  useEffect(() => {
+    const loadSubcategories = async () => {
+      try {
+        const response = await productAPI.getCategories();
+        if (response.data.success) {
+          setSubcategories(response.data.data.subcategories || {});
+        }
+      } catch (error) {
+        console.error('Error loading subcategories:', error);
+      }
+    };
+
+    loadSubcategories();
+  }, []);
+
+  // Cleanup timeouts on unmount
   useEffect(() => {
     return () => {
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
+      }
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
       }
     };
   }, []);
@@ -159,17 +199,104 @@ const Header: React.FC = () => {
               <li className="nav-item">
                 <Link to="/" className="nav-link">HOME</Link>
               </li>
-              <li className="nav-item">
-                <Link to="/category/men" className="nav-link">Men</Link>
+              <li 
+                className="nav-item dropdown"
+                onMouseEnter={() => handleCategoryMouseEnter('men')}
+                onMouseLeave={handleCategoryMouseLeave}
+              >
+                <Link to="/category/men" className="nav-link">
+                  Men
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className="dropdown-arrow">
+                    <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+                {hoveredCategory === 'men' && subcategories.men && (
+                  <div 
+                    className="dropdown-menu"
+                    onMouseEnter={() => handleCategoryMouseEnter('men')}
+                    onMouseLeave={handleCategoryMouseLeave}
+                  >
+                    {subcategories.men.map((subcategory) => (
+                      <Link 
+                        key={subcategory}
+                        to={`/category/men/${subcategory.toLowerCase()}`}
+                        className="dropdown-item"
+                        onClick={() => setHoveredCategory(null)}
+                      >
+                        {subcategory}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </li>
-              <li className="nav-item">
-                <Link to="/category/women" className="nav-link">Women</Link>
+              <li 
+                className="nav-item dropdown"
+                onMouseEnter={() => handleCategoryMouseEnter('women')}
+                onMouseLeave={handleCategoryMouseLeave}
+              >
+                <Link to="/category/women" className="nav-link">
+                  Women
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className="dropdown-arrow">
+                    <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+                {hoveredCategory === 'women' && subcategories.women && (
+                  <div 
+                    className="dropdown-menu"
+                    onMouseEnter={() => handleCategoryMouseEnter('women')}
+                    onMouseLeave={handleCategoryMouseLeave}
+                  >
+                    {subcategories.women.map((subcategory) => (
+                      <Link 
+                        key={subcategory}
+                        to={`/category/women/${subcategory.toLowerCase()}`}
+                        className="dropdown-item"
+                        onClick={() => setHoveredCategory(null)}
+                      >
+                        {subcategory}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </li>
-              <li className="nav-item">
-                <Link to="/category/kids" className="nav-link">Kids</Link>
+              <li 
+                className="nav-item dropdown"
+                onMouseEnter={() => handleCategoryMouseEnter('kids')}
+                onMouseLeave={handleCategoryMouseLeave}
+              >
+                <Link to="/category/kids" className="nav-link">
+                  Kids
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className="dropdown-arrow">
+                    <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+                {hoveredCategory === 'kids' && subcategories.kids && (
+                  <div 
+                    className="dropdown-menu"
+                    onMouseEnter={() => handleCategoryMouseEnter('kids')}
+                    onMouseLeave={handleCategoryMouseLeave}
+                  >
+                    {subcategories.kids.map((subcategory) => (
+                      <Link 
+                        key={subcategory}
+                        to={`/category/kids/${subcategory.toLowerCase()}`}
+                        className="dropdown-item"
+                        onClick={() => setHoveredCategory(null)}
+                      >
+                        {subcategory}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </li>
               <li className="nav-item">
                 <Link to="/category/sale" className="nav-link">Sale</Link>
+              </li>
+              <li className="nav-item">
+                <Link to="/about" className="nav-link">About Us</Link>
+              </li>
+              <li className="nav-item">
+                <Link to="/contact" className="nav-link">Contact Us</Link>
               </li>
             </ul>
           </nav>
@@ -246,6 +373,29 @@ const Header: React.FC = () => {
                 </svg>
               </Link>
             )}
+
+            {/* Wishlist */}
+            <button 
+              className="action-btn wishlist-btn"
+              onClick={() => navigate('/wishlist')}
+              aria-label="Wishlist"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path 
+                  d="M20.84 4.61C20.3292 4.099 19.7228 3.69364 19.0554 3.41708C18.3879 3.14052 17.6725 2.99817 16.95 2.99817C16.2275 2.99817 15.5121 3.14052 14.8446 3.41708C14.1772 3.69364 13.5708 4.099 13.06 4.61L12 5.67L10.94 4.61C9.9083 3.5783 8.50903 2.9987 7.05 2.9987C5.59096 2.9987 4.19169 3.5783 3.16 4.61C2.1283 5.6417 1.5487 7.04097 1.5487 8.5C1.5487 9.95903 2.1283 11.3583 3.16 12.39L12 21.23L20.84 12.39C21.351 11.8792 21.7563 11.2728 22.0329 10.6053C22.3095 9.93789 22.4518 9.22248 22.4518 8.5C22.4518 7.77752 22.3095 7.06211 22.0329 6.39467C21.7563 5.72723 21.351 5.1208 20.84 4.61Z" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {wishlistState.itemCount > 0 && (
+                <span className="wishlist-badge">{wishlistState.itemCount}</span>
+              )}
+            </button>
+
+            {/* Currency Switcher */}
+            <CurrencySwitcher />
 
             {/* Cart */}
             <button 
@@ -367,7 +517,7 @@ const Header: React.FC = () => {
                           <div className="search-result-info">
                             <div className="search-result-name">{product.name}</div>
                             <div className="search-result-brand">{product.brand}</div>
-                            <div className="search-result-price">${product.price}</div>
+                            <div className="search-result-price">{formatPrice(product.price)}</div>
                           </div>
                         </div>
                       ))}

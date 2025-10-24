@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useCurrency } from '../../context/CurrencyContext';
 import './Hero.css';
 
 const Hero: React.FC = () => {
+  const { formatPrice } = useCurrency();
+  
   return (
     <section className="hero">
       <div className="hero-content">
@@ -29,7 +32,7 @@ const Hero: React.FC = () => {
               </div>
               <div className="hero-stats">
                 <div className="stat">
-                  <div className="stat-number">2024</div>
+                  <div className="stat-number">2025</div>
                   <div className="stat-label">Latest Collection</div>
                 </div>
                 <div className="stat">
@@ -58,8 +61,8 @@ const Hero: React.FC = () => {
                   <div className="product-brand">NIKE</div>
                   <h3 className="product-name">Air Max 270</h3>
                   <div className="product-price">
-                    <span className="original-price" style={{ textDecoration: 'line-through', color: '#999', marginRight: '10px', fontSize: '18px' }}>$270</span>
-                    <span className="sale-price" style={{ color: '#ff0000', fontWeight: 'bold', fontSize: '24px' }}>$129</span>
+                    <span className="original-price" style={{ textDecoration: 'line-through', color: '#999', marginRight: '10px', fontSize: '18px' }}>{formatPrice(270)}</span>
+                    <span className="sale-price" style={{ color: '#ff0000', fontWeight: 'bold', fontSize: '24px' }}>{formatPrice(129)}</span>
                   </div>
                   <div className="product-colors">
                     <div className="color-dot active" style={{ backgroundColor: '#000' }}></div>

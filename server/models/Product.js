@@ -53,6 +53,11 @@ const productSchema = new mongoose.Schema({
     required: [true, 'Category is required'],
     trim: true
   },
+  subcategory: {
+    type: String,
+    trim: true,
+    default: null
+  },
   stockQuantity: {
     type: Number,
     required: true,
@@ -79,6 +84,8 @@ const productSchema = new mongoose.Schema({
 // Индексы для быстрого поиска
 productSchema.index({ name: 'text', description: 'text' });
 productSchema.index({ category: 1 });
+productSchema.index({ subcategory: 1 });
+productSchema.index({ category: 1, subcategory: 1 });
 productSchema.index({ featured: 1 });
 productSchema.index({ price: 1 });
 

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { productAPI } from '../../services/api';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import Hero from '../../components/Hero/Hero';
+import FilterPanel from '../../components/FilterPanel/FilterPanel';
 import './Home.css';
 
 interface Product {
@@ -26,6 +27,7 @@ const Home: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     fetchProducts();
@@ -77,6 +79,25 @@ const Home: React.FC = () => {
     setFilteredProducts(filtered);
   };
 
+  const handleFiltersChange = useCallback((filtered: Product[]) => {
+    setFilteredProducts(filtered);
+  }, []);
+
+  const handleFiltersReset = useCallback(() => {
+    filterProducts();
+  }, []);
+
+  const handleFiltersSave = useCallback((savedFilters: any) => {
+    console.log('Filters applied and saved:', savedFilters);
+    // Scroll to products section to show results
+    setTimeout(() => {
+      const productsSection = document.querySelector('.products-section');
+      if (productsSection) {
+        productsSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
+  }, []);
+
   if (loading) {
     return (
       <div className="loading">
@@ -101,6 +122,30 @@ const Home: React.FC = () => {
     <div className="home">
       {/* Hero Section */}
       <Hero />
+
+      {/* Filters Section - Always at the top */}
+      <section className="filters-section">
+        <div className="container">
+          <div className="filters-header">
+            <h2 className="filters-title">Filter Products</h2>
+            <button 
+              className="filter-toggle-btn"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              {showFilters ? 'Hide Filters' : 'Show Filters'}
+            </button>
+          </div>
+          
+          {showFilters && (
+            <FilterPanel
+              products={products}
+              onFiltersChange={handleFiltersChange}
+              onFiltersReset={handleFiltersReset}
+              onFiltersSave={handleFiltersSave}
+            />
+          )}
+        </div>
+      </section>
 
       {/* Featured Products Section */}
       {featuredProducts.length > 0 && (

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { formatPrice } from '../../services/api';
+import { useWishlist } from '../../context/WishlistContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import './ProductCard.css';
 
 interface Product {
@@ -27,10 +28,11 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
-  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const { addItem } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const { formatPrice } = useCurrency();
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = () => {
     if (!selectedSize || !selectedColor) {
       alert('Please select size and color');
       return;
@@ -41,26 +43,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       return;
     }
 
-    setIsAddingToCart(true);
+    addItem({
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      image: product.images[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500',
+      size: selectedSize,
+      color: selectedColor,
+    });
 
-    try {
-      addItem({
-        id: product._id,
-        name: product.name,
-        price: product.price,
-        image: product.images[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500',
-        size: selectedSize,
-        color: selectedColor,
-      });
-
-      // Successfully added to cart - no notification needed
-      console.log('✅ Product added to cart:', product.name);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      alert('Failed to add to cart. Please try again.');
-    } finally {
-      setIsAddingToCart(false);
-    }
+    console.log('✅ Product added to cart:', product.name);
   };
 
   const handleQuickAdd = () => {
@@ -71,6 +63,31 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       setSelectedColor(product.colors[0]);
     }
     handleAddToCart();
+  };
+
+  const handleWishlistToggle = async () => {
+    try {
+      if (isInWishlist(product._id)) {
+        await removeFromWishlist(product._id);
+        console.log('💔 Product removed from wishlist:', product.name);
+      } else {
+        await addToWishlist({
+          id: product._id,
+          name: product.name,
+          price: product.price,
+          originalPrice: product.originalPrice,
+          discount: product.discount,
+          onSale: product.onSale,
+          image: product.images[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500',
+          brand: product.brand,
+          category: product.category,
+          inStock: product.inStock
+        });
+        console.log('❤️ Product added to wishlist:', product.name);
+      }
+    } catch (error) {
+      console.error('Error toggling wishlist:', error);
+    }
   };
 
   return (
@@ -94,6 +111,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               <span>Out of Stock</span>
             </div>
           )}
+          {/* Wishlist Button */}
+          <button
+            className={`wishlist-btn ${isInWishlist(product._id) ? 'active' : ''}`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleWishlistToggle();
+            }}
+            title={isInWishlist(product._id) ? 'Remove from wishlist' : 'Add to wishlist'}
+          >
+            <span className="heart-icon">❤️</span>
+          </button>
         </div>
       </Link>
 
@@ -161,9 +190,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <button
               className="btn btn-primary add-to-cart-btn"
               onClick={handleAddToCart}
-              disabled={isAddingToCart || !selectedSize || !selectedColor}
+              disabled={!selectedSize || !selectedColor}
             >
-              {isAddingToCart ? 'Adding...' : 'Add to Cart'}
+              Add to Cart
             </button>
           ) : (
             <button className="btn btn-secondary" disabled>
@@ -177,7 +206,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <button
               className="btn btn-outline quick-add-btn"
               onClick={handleQuickAdd}
-              disabled={isAddingToCart}
             >
               Quick Add
             </button>

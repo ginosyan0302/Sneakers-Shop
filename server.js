@@ -46,6 +46,7 @@ app.use('/api/orders', require('./server/routes/orders'));
 app.use('/api/admin', require('./server/routes/admin'));
 app.use('/api/users', require('./server/routes/users'));
 app.use('/api/cart', require('./server/routes/cart'));
+app.use('/api/wishlist', require('./server/routes/wishlist'));
 
 // Serve static files from React app in production
 if (process.env.NODE_ENV === 'production') {

@@ -251,6 +251,22 @@
   object-fit: cover;
 }
 
+/* Shipping Info */
+.shipping-info {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #000;
+}
+
+.shipping-description {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #666;
+  font-weight: 500;
+}
+
 .item-details {
   flex: 1;
   display: flex;

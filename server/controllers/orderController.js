@@ -1,4 +1,5 @@
 const { Order, Product } = require('../models');
+const { calculateShipping, calculateTotalWithShipping } = require('../utils/shipping');
 
 // Generate unique ID
 const generateId = () => {
@@ -18,8 +19,8 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // Calculate total
-    let totalAmount = 0;
+    // Calculate subtotal
+    let subtotal = 0;
     const orderItems = [];
 
     for (const item of items) {
@@ -27,7 +28,7 @@ const createOrder = async (req, res) => {
       
       if (product) {
         const itemTotal = parseFloat(product.price) * parseInt(item.quantity);
-        totalAmount += itemTotal;
+        subtotal += itemTotal;
 
         orderItems.push({
           product: product._id,
@@ -42,6 +43,11 @@ const createOrder = async (req, res) => {
       }
     }
 
+    // Calculate shipping and total
+    const shippingCalculation = calculateShipping(subtotal);
+    const shippingCost = shippingCalculation.cost;
+    const totalAmount = subtotal + shippingCost;
+
     // Create order
     const orderData = {
       _id: generateId(),
@@ -50,6 +56,8 @@ const createOrder = async (req, res) => {
       customerPhone: customer.phone,
       shippingAddress: customer.address,
       items: orderItems,
+      subtotal,
+      shippingCost,
       totalAmount,
       paymentMethod,
       notes: notes || '',

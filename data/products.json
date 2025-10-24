@@ -12,15 +12,28 @@
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500",
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Black", "White", "Red", "Blue"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black",
+      "White",
+      "Red",
+      "Blue"
+    ],
+    "category": "men",
     "stockQuantity": 50,
     "featured": true,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-15T10:00:00.000Z",
-    "updatedAt": "2024-01-15T10:00:00.000Z"
+    "createdAt": "2025-01-15T10:00:00.000Z",
+    "updatedAt": "2025-01-15T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_2",
@@ -32,14 +45,26 @@
       "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Black/Red", "White/Blue", "Grey"],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black/Red",
+      "White/Blue",
+      "Grey"
+    ],
     "category": "men",
     "stockQuantity": 35,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-14T10:00:00.000Z",
-    "updatedAt": "2024-01-14T10:00:00.000Z"
+    "createdAt": "2025-01-14T10:00:00.000Z",
+    "updatedAt": "2025-01-14T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_3",
@@ -51,14 +76,26 @@
       "https://images.unsplash.com/photo-1585664811087-47f65abbad64?w=500",
       "https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Cream White", "Black", "Zebra"],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Cream White",
+      "Black",
+      "Zebra"
+    ],
     "category": "men",
     "stockQuantity": 25,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-13T10:00:00.000Z",
-    "updatedAt": "2024-01-13T10:00:00.000Z"
+    "createdAt": "2025-01-13T10:00:00.000Z",
+    "updatedAt": "2025-01-13T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_4",
@@ -70,14 +107,28 @@
       "https://images.unsplash.com/photo-1605408499391-6368c628ef42?w=500",
       "https://images.unsplash.com/photo-1600054800747-be294a6a0d26?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["Black", "White", "Red", "Navy"],
-    "category": "sneakers",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black",
+      "White",
+      "Red",
+      "Navy"
+    ],
+    "category": "men",
     "stockQuantity": 100,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-12T10:00:00.000Z",
-    "updatedAt": "2024-01-12T10:00:00.000Z"
+    "createdAt": "2025-01-12T10:00:00.000Z",
+    "updatedAt": "2025-01-12T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_5",
@@ -89,14 +140,26 @@
       "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=500",
       "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Core Black", "White", "Grey"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Core Black",
+      "White",
+      "Grey"
+    ],
+    "category": "men",
     "stockQuantity": 40,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-11T10:00:00.000Z",
-    "updatedAt": "2024-01-11T10:00:00.000Z"
+    "createdAt": "2025-01-11T10:00:00.000Z",
+    "updatedAt": "2025-01-11T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_6",
@@ -108,14 +171,26 @@
       "https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/45544e10-1e4c-437d-8340-dc4e9a9fbead/react-infinity-run-flyknit-3-road-running-shoes-sqDvTF.png",
       "https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/45544e10-1e4c-437d-8340-dc4e9a9fbead/react-infinity-run-flyknit-3-road-running-shoes-sqDvTF.png"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Black/White", "Blue", "Pink"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black/White",
+      "Blue",
+      "Pink"
+    ],
+    "category": "men",
     "stockQuantity": 45,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-10T10:00:00.000Z",
-    "updatedAt": "2024-01-10T10:00:00.000Z"
+    "createdAt": "2025-01-10T10:00:00.000Z",
+    "updatedAt": "2025-01-10T10:00:00.000Z",
+    "subcategory": "Lifestyle"
   },
   {
     "_id": "prod_7",
@@ -127,14 +202,26 @@
       "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500",
       "https://images.unsplash.com/photo-1561909848-977d0617f275?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["White/Blue", "Black", "Multi-color"],
-    "category": "lifestyle",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White/Blue",
+      "Black",
+      "Multi-color"
+    ],
+    "category": "men",
     "stockQuantity": 30,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-09T10:00:00.000Z",
-    "updatedAt": "2024-01-09T10:00:00.000Z"
+    "createdAt": "2025-01-09T10:00:00.000Z",
+    "updatedAt": "2025-01-09T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_8",
@@ -146,14 +233,26 @@
       "https://images.unsplash.com/photo-1539185441755-769473a23570?w=500",
       "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Grey", "Navy", "Black"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Grey",
+      "Navy",
+      "Black"
+    ],
+    "category": "men",
     "stockQuantity": 35,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-08T10:00:00.000Z",
-    "updatedAt": "2024-01-08T10:00:00.000Z"
+    "createdAt": "2025-01-08T10:00:00.000Z",
+    "updatedAt": "2025-01-08T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_9",
@@ -165,14 +264,27 @@
       "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?w=500",
       "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["White", "Black", "Triple White"],
-    "category": "lifestyle",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Triple White"
+    ],
+    "category": "men",
     "stockQuantity": 80,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-07T10:00:00.000Z",
-    "updatedAt": "2024-01-07T10:00:00.000Z"
+    "createdAt": "2025-01-07T10:00:00.000Z",
+    "updatedAt": "2025-01-07T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_10",
@@ -184,14 +296,27 @@
       "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500",
       "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["Black/White", "Navy", "Checkerboard"],
-    "category": "sneakers",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black/White",
+      "Navy",
+      "Checkerboard"
+    ],
+    "category": "men",
     "stockQuantity": 60,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-06T10:00:00.000Z",
-    "updatedAt": "2024-01-06T10:00:00.000Z"
+    "createdAt": "2025-01-06T10:00:00.000Z",
+    "updatedAt": "2025-01-06T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_11",
@@ -203,14 +328,27 @@
       "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=500",
       "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
-    "colors": ["Multi-color", "Black", "White"],
-    "category": "basketball",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "colors": [
+      "Multi-color",
+      "Black",
+      "White"
+    ],
+    "category": "men",
     "stockQuantity": 25,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-05T10:00:00.000Z",
-    "updatedAt": "2024-01-05T10:00:00.000Z"
+    "createdAt": "2025-01-05T10:00:00.000Z",
+    "updatedAt": "2025-01-05T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_12",
@@ -222,14 +360,27 @@
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
       "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["White/Green", "White/Navy", "All White"],
-    "category": "lifestyle",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White/Green",
+      "White/Navy",
+      "All White"
+    ],
+    "category": "men",
     "stockQuantity": 70,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-04T10:00:00.000Z",
-    "updatedAt": "2024-01-04T10:00:00.000Z"
+    "createdAt": "2025-01-04T10:00:00.000Z",
+    "updatedAt": "2025-01-04T10:00:00.000Z",
+    "subcategory": "Lifestyle"
   },
   {
     "_id": "prod_13",
@@ -243,15 +394,27 @@
       "https://static.nike.com/a/images/t_PDP_864_v1/f_auto,q_auto:eco/awjogtdnqxniqqk0wpgf/air-force-1-07-mens-shoes-KkLcGR.png",
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["White", "Black", "Red"],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Red"
+    ],
     "category": "men",
     "stockQuantity": 40,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-20T10:00:00.000Z",
-    "updatedAt": "2024-01-20T10:00:00.000Z"
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_14",
@@ -263,14 +426,26 @@
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
       "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11"],
-    "colors": ["White/Red", "Black/White", "Grey"],
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "colors": [
+      "White/Red",
+      "Black/White",
+      "Grey"
+    ],
     "category": "women",
     "stockQuantity": 30,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-19T10:00:00.000Z",
-    "updatedAt": "2024-01-19T10:00:00.000Z"
+    "createdAt": "2025-01-19T10:00:00.000Z",
+    "updatedAt": "2025-01-19T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_15",
@@ -284,15 +459,27 @@
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
       "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11"],
-    "colors": ["White", "Black", "Navy"],
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Navy"
+    ],
     "category": "women",
     "stockQuantity": 25,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-18T10:00:00.000Z",
-    "updatedAt": "2024-01-18T10:00:00.000Z"
+    "createdAt": "2025-01-18T10:00:00.000Z",
+    "updatedAt": "2025-01-18T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_16",
@@ -304,14 +491,26 @@
       "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
     ],
-    "sizes": ["4", "5", "6", "7", "8", "9"],
-    "colors": ["White/Red", "Black/White", "Grey"],
+    "sizes": [
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "colors": [
+      "White/Red",
+      "Black/White",
+      "Grey"
+    ],
     "category": "kids",
     "stockQuantity": 50,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-17T10:00:00.000Z",
-    "updatedAt": "2024-01-17T10:00:00.000Z"
+    "createdAt": "2025-01-17T10:00:00.000Z",
+    "updatedAt": "2025-01-17T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_17",
@@ -325,15 +524,27 @@
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500",
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
     ],
-    "sizes": ["4", "5", "6", "7", "8", "9"],
-    "colors": ["Black", "White", "Blue"],
+    "sizes": [
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "colors": [
+      "Black",
+      "White",
+      "Blue"
+    ],
     "category": "kids",
     "stockQuantity": 35,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-16T10:00:00.000Z",
-    "updatedAt": "2024-01-16T10:00:00.000Z"
+    "createdAt": "2025-01-16T10:00:00.000Z",
+    "updatedAt": "2025-01-16T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_18",
@@ -345,14 +556,26 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["White/Black", "Black/White", "Navy"],
-    "category": "lifestyle",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White/Black",
+      "Black/White",
+      "Navy"
+    ],
+    "category": "men",
     "stockQuantity": 45,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-21T10:00:00.000Z",
-    "updatedAt": "2024-01-21T10:00:00.000Z"
+    "createdAt": "2025-01-21T10:00:00.000Z",
+    "updatedAt": "2025-01-21T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_19",
@@ -366,15 +589,29 @@
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
       "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["White", "Black", "Navy", "Red"],
-    "category": "lifestyle",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Navy",
+      "Red"
+    ],
+    "category": "men",
     "stockQuantity": 55,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-22T10:00:00.000Z",
-    "updatedAt": "2024-01-22T10:00:00.000Z"
+    "createdAt": "2025-01-22T10:00:00.000Z",
+    "updatedAt": "2025-01-22T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_20",
@@ -386,14 +623,26 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Silver", "Black", "White"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Silver",
+      "Black",
+      "White"
+    ],
+    "category": "men",
     "stockQuantity": 30,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-23T10:00:00.000Z",
-    "updatedAt": "2024-01-23T10:00:00.000Z"
+    "createdAt": "2025-01-23T10:00:00.000Z",
+    "updatedAt": "2025-01-23T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_21",
@@ -405,14 +654,27 @@
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
       "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["White", "Black", "Navy"],
-    "category": "lifestyle",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Navy"
+    ],
+    "category": "men",
     "stockQuantity": 65,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-24T10:00:00.000Z",
-    "updatedAt": "2024-01-24T10:00:00.000Z"
+    "createdAt": "2025-01-24T10:00:00.000Z",
+    "updatedAt": "2025-01-24T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_22",
@@ -426,15 +688,28 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Black", "White", "Blue", "Pink"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black",
+      "White",
+      "Blue",
+      "Pink"
+    ],
+    "category": "men",
     "stockQuantity": 40,
     "featured": true,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-25T10:00:00.000Z",
-    "updatedAt": "2024-01-25T10:00:00.000Z"
+    "createdAt": "2025-01-25T10:00:00.000Z",
+    "updatedAt": "2025-01-25T10:00:00.000Z",
+    "subcategory": "Lifestyle"
   },
   {
     "_id": "prod_23",
@@ -446,14 +721,28 @@
       "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500",
       "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["Black/White", "Navy", "Red", "Checkerboard"],
-    "category": "sneakers",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black/White",
+      "Navy",
+      "Red",
+      "Checkerboard"
+    ],
+    "category": "men",
     "stockQuantity": 50,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-26T10:00:00.000Z",
-    "updatedAt": "2024-01-26T10:00:00.000Z"
+    "createdAt": "2025-01-26T10:00:00.000Z",
+    "updatedAt": "2025-01-26T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_24",
@@ -465,14 +754,27 @@
       "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
-    "colors": ["White/Red", "Black/White", "Military Blue"],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "colors": [
+      "White/Red",
+      "Black/White",
+      "Military Blue"
+    ],
     "category": "men",
     "stockQuantity": 20,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-27T10:00:00.000Z",
-    "updatedAt": "2024-01-27T10:00:00.000Z"
+    "createdAt": "2025-01-27T10:00:00.000Z",
+    "updatedAt": "2025-01-27T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_25",
@@ -486,15 +788,28 @@
       "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=500",
       "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Core Black", "White", "Grey", "Red"],
-    "category": "lifestyle",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Core Black",
+      "White",
+      "Grey",
+      "Red"
+    ],
+    "category": "men",
     "stockQuantity": 35,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-28T10:00:00.000Z",
-    "updatedAt": "2024-01-28T10:00:00.000Z"
+    "createdAt": "2025-01-28T10:00:00.000Z",
+    "updatedAt": "2025-01-28T10:00:00.000Z",
+    "subcategory": "Lifestyle"
   },
   {
     "_id": "prod_26",
@@ -506,14 +821,27 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Neon", "Black", "White", "Grey"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Neon",
+      "Black",
+      "White",
+      "Grey"
+    ],
+    "category": "men",
     "stockQuantity": 25,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-01-29T10:00:00.000Z",
-    "updatedAt": "2024-01-29T10:00:00.000Z"
+    "createdAt": "2025-01-29T10:00:00.000Z",
+    "updatedAt": "2025-01-29T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_27",
@@ -525,14 +853,28 @@
       "https://images.unsplash.com/photo-1605408499391-6368c628ef42?w=500",
       "https://images.unsplash.com/photo-1600054800747-be294a6a0d26?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["Black", "White", "Navy", "Red"],
-    "category": "sneakers",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black",
+      "White",
+      "Navy",
+      "Red"
+    ],
+    "category": "men",
     "stockQuantity": 60,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-01-30T10:00:00.000Z",
-    "updatedAt": "2024-01-30T10:00:00.000Z"
+    "createdAt": "2025-01-30T10:00:00.000Z",
+    "updatedAt": "2025-01-30T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_28",
@@ -546,15 +888,28 @@
       "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
-    "colors": ["White/Black", "Black/White", "Concord"],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "colors": [
+      "White/Black",
+      "Black/White",
+      "Concord"
+    ],
     "category": "men",
     "stockQuantity": 15,
     "featured": true,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-01-31T10:00:00.000Z",
-    "updatedAt": "2024-01-31T10:00:00.000Z"
+    "createdAt": "2025-01-31T10:00:00.000Z",
+    "updatedAt": "2025-01-31T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_29",
@@ -566,14 +921,27 @@
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
       "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["White/Black", "Black/White", "Navy"],
-    "category": "lifestyle",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White/Black",
+      "Black/White",
+      "Navy"
+    ],
+    "category": "men",
     "stockQuantity": 45,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-02-01T10:00:00.000Z",
-    "updatedAt": "2024-02-01T10:00:00.000Z"
+    "createdAt": "2025-02-01T10:00:00.000Z",
+    "updatedAt": "2025-02-01T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_30",
@@ -585,14 +953,27 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["Black", "White", "Blue", "Multi-color"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black",
+      "White",
+      "Blue",
+      "Multi-color"
+    ],
+    "category": "men",
     "stockQuantity": 30,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-02-02T10:00:00.000Z",
-    "updatedAt": "2024-02-02T10:00:00.000Z"
+    "createdAt": "2025-02-02T10:00:00.000Z",
+    "updatedAt": "2025-02-02T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_31",
@@ -606,15 +987,28 @@
       "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?w=500",
       "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=500"
     ],
-    "sizes": ["4", "5", "6", "7", "8", "9"],
-    "colors": ["White", "Black", "Pink", "Blue"],
+    "sizes": [
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Pink",
+      "Blue"
+    ],
     "category": "women",
     "stockQuantity": 40,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-02-03T10:00:00.000Z",
-    "updatedAt": "2024-02-03T10:00:00.000Z"
+    "createdAt": "2025-02-03T10:00:00.000Z",
+    "updatedAt": "2025-02-03T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_32",
@@ -626,14 +1020,28 @@
       "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500",
       "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=500"
     ],
-    "sizes": ["6", "7", "8", "9", "10", "11", "12"],
-    "colors": ["Black/White", "White", "Navy", "Checkerboard"],
-    "category": "sneakers",
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "Black/White",
+      "White",
+      "Navy",
+      "Checkerboard"
+    ],
+    "category": "men",
     "stockQuantity": 70,
     "featured": false,
     "inStock": true,
-    "createdAt": "2024-02-04T10:00:00.000Z",
-    "updatedAt": "2024-02-04T10:00:00.000Z"
+    "createdAt": "2025-02-04T10:00:00.000Z",
+    "updatedAt": "2025-02-04T10:00:00.000Z",
+    "subcategory": "Sneakers"
   },
   {
     "_id": "prod_33",
@@ -645,14 +1053,27 @@
       "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12", "13"],
-    "colors": ["White/Cement", "Black/Cement", "Fire Red"],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "colors": [
+      "White/Cement",
+      "Black/Cement",
+      "Fire Red"
+    ],
     "category": "men",
     "stockQuantity": 18,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-02-05T10:00:00.000Z",
-    "updatedAt": "2024-02-05T10:00:00.000Z"
+    "createdAt": "2025-02-05T10:00:00.000Z",
+    "updatedAt": "2025-02-05T10:00:00.000Z",
+    "subcategory": "Basketball"
   },
   {
     "_id": "prod_34",
@@ -666,15 +1087,28 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["White", "Black", "Grey", "Multi-color"],
-    "category": "running",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Grey",
+      "Multi-color"
+    ],
+    "category": "men",
     "stockQuantity": 25,
     "featured": false,
     "inStock": true,
     "onSale": true,
-    "createdAt": "2024-02-06T10:00:00.000Z",
-    "updatedAt": "2024-02-06T10:00:00.000Z"
+    "createdAt": "2025-02-06T10:00:00.000Z",
+    "updatedAt": "2025-02-06T10:00:00.000Z",
+    "subcategory": "Running"
   },
   {
     "_id": "prod_35",
@@ -686,13 +1120,281 @@
       "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500",
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
     ],
-    "sizes": ["7", "8", "9", "10", "11", "12"],
-    "colors": ["White/Red", "Black/White", "Navy"],
-    "category": "lifestyle",
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "colors": [
+      "White/Red",
+      "Black/White",
+      "Navy"
+    ],
+    "category": "men",
     "stockQuantity": 50,
     "featured": true,
     "inStock": true,
-    "createdAt": "2024-02-07T10:00:00.000Z",
-    "updatedAt": "2024-02-07T10:00:00.000Z"
+    "createdAt": "2025-02-07T10:00:00.000Z",
+    "updatedAt": "2025-02-07T10:00:00.000Z",
+    "subcategory": "Running"
+  },
+  {
+    "_id": "prod_women_1",
+    "name": "Air Max 90 Women",
+    "brand": "Nike",
+    "price": 120,
+    "description": "The Nike Air Max 90 Women delivers the same iconic look and feel with a feminine touch. Perfect for everyday wear.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
+    ],
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "colors": [
+      "White",
+      "Pink",
+      "Black"
+    ],
+    "category": "women",
+    "subcategory": "Running",
+    "stockQuantity": 25,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_women_2",
+    "name": "Air Jordan 1 Women",
+    "brand": "Jordan",
+    "price": 160,
+    "description": "The Air Jordan 1 Women brings the classic basketball style with modern comfort and feminine design.",
+    "images": [
+      "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
+      "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
+    ],
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "colors": [
+      "White/Red",
+      "Black/White",
+      "Pink"
+    ],
+    "category": "women",
+    "subcategory": "Basketball",
+    "stockQuantity": 20,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_women_3",
+    "name": "Stan Smith Women",
+    "brand": "Adidas",
+    "price": 80,
+    "description": "The iconic Stan Smith Women combines timeless style with modern comfort for everyday wear.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
+    ],
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Navy"
+    ],
+    "category": "women",
+    "subcategory": "Lifestyle",
+    "stockQuantity": 30,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_women_4",
+    "name": "Chuck Taylor Women",
+    "brand": "Converse",
+    "price": 65,
+    "description": "The classic Chuck Taylor Women delivers timeless style and comfort for any occasion.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
+    ],
+    "sizes": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Red"
+    ],
+    "category": "women",
+    "subcategory": "Sneakers",
+    "stockQuantity": 35,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_kids_1",
+    "name": "Air Max 90 Kids",
+    "brand": "Nike",
+    "price": 90,
+    "description": "The Nike Air Max 90 Kids delivers the same comfort and style in smaller sizes for young athletes.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
+    ],
+    "sizes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "colors": [
+      "White",
+      "Blue",
+      "Red"
+    ],
+    "category": "kids",
+    "subcategory": "Running",
+    "stockQuantity": 40,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_kids_2",
+    "name": "Air Jordan 1 Kids",
+    "brand": "Jordan",
+    "price": 120,
+    "description": "The Air Jordan 1 Kids brings the iconic basketball style to young players with comfort and durability.",
+    "images": [
+      "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=500",
+      "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500"
+    ],
+    "sizes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "colors": [
+      "White/Red",
+      "Black/White",
+      "Blue"
+    ],
+    "category": "kids",
+    "subcategory": "Basketball",
+    "stockQuantity": 25,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_kids_3",
+    "name": "Stan Smith Kids",
+    "brand": "Adidas",
+    "price": 60,
+    "description": "The classic Stan Smith Kids combines timeless style with comfort for everyday wear.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
+    ],
+    "sizes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Green"
+    ],
+    "category": "kids",
+    "subcategory": "Lifestyle",
+    "stockQuantity": 30,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
+  },
+  {
+    "_id": "prod_kids_4",
+    "name": "Chuck Taylor Kids",
+    "brand": "Converse",
+    "price": 50,
+    "description": "The classic Chuck Taylor Kids delivers timeless style and comfort for young wearers.",
+    "images": [
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500"
+    ],
+    "sizes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "colors": [
+      "White",
+      "Black",
+      "Red"
+    ],
+    "category": "kids",
+    "subcategory": "Sneakers",
+    "stockQuantity": 35,
+    "featured": false,
+    "inStock": true,
+    "onSale": false,
+    "createdAt": "2025-01-20T10:00:00.000Z",
+    "updatedAt": "2025-01-20T10:00:00.000Z"
   }
 ]

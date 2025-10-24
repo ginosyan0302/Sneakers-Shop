@@ -5,11 +5,31 @@
 }
 
 /* Section Styles */
+.filters-section,
 .featured-section,
 .products-section,
 .categories-section,
 .newsletter-section {
   padding: 4rem 0;
+}
+
+.filters-section {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.filters-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.filters-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #000;
+  margin: 0;
 }
 
 .featured-section {
@@ -33,6 +53,7 @@
 .section-header {
   text-align: center;
   margin-bottom: 3rem;
+  position: relative;
 }
 
 .section-title {
@@ -48,6 +69,30 @@
   max-width: 600px;
   margin: 0 auto;
   line-height: 1.6;
+}
+
+/* Filter Toggle Button */
+.filter-toggle-btn {
+  background: #ff0000;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
+}
+
+.filter-toggle-btn:hover {
+  background: #cc0000;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 0, 0, 0.4);
+}
+
+.filter-toggle-btn:active {
+  transform: translateY(0);
 }
 
 /* Products Grid */
