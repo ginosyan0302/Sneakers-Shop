@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { adminAPI } from '../../services/api';
 import './Login.css';
 
 const Login: React.FC = () => {
@@ -14,7 +15,7 @@ const Login: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Если уже авторизован, редирект на профиль
+  // If already authenticated, redirect to profile
   React.useEffect(() => {
     if (isAuthenticated) {
       navigate('/profile');
@@ -26,22 +27,24 @@ const Login: React.FC = () => {
       ...formData,
       [e.target.name]: e.target.value
     });
-    setError(''); // Очистить ошибку при вводе
+    setError(''); // Clear error on input
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    // Валидация
+    // Validation
     if (!formData.email || !formData.password) {
       setError('Please fill in all fields');
       return;
     }
 
-    // Email валидация
+    // Email validation (allow admin username)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
+    const isAdminUsername = formData.email === 'admin';
+    
+    if (!emailRegex.test(formData.email) && !isAdminUsername) {
       setError('Please enter a valid email address');
       return;
     }
@@ -50,6 +53,28 @@ const Login: React.FC = () => {
       setLoading(true);
       console.log('🔐 Logging in...', formData.email);
       
+      // Check if it's admin credentials
+      const isAdminEmail = formData.email === 'admin@minishop.com' || formData.email === 'admin';
+      
+      if (isAdminEmail) {
+        // Try admin login
+        try {
+          const response = await adminAPI.login({
+            username: formData.email === 'admin@minishop.com' ? 'admin' : formData.email,
+            password: formData.password
+          });
+          
+          localStorage.setItem('adminToken', response.data.data.token);
+          console.log('✅ Admin login successful! Redirecting to admin panel...');
+          navigate('/admin');
+          return;
+        } catch (adminError) {
+          // If admin login fails, try regular user login
+          console.log('Admin login failed, trying regular user login...');
+        }
+      }
+      
+      // Regular user login
       await login(formData.email, formData.password);
       
       console.log('✅ Login successful! Redirecting...');
@@ -123,6 +148,11 @@ const Login: React.FC = () => {
 
           <div className="login-footer">
             <p>Don't have an account? <Link to="/register" className="link">Sign up</Link></p>
+            <div className="admin-info">
+              <p><strong>Admin Access:</strong></p>
+              <p>Email: admin@minishop.com or admin</p>
+              <p>Password: admin123</p>
+            </div>
           </div>
         </div>
 

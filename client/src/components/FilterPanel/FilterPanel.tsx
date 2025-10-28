@@ -41,7 +41,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   const [searchResults, setSearchResults] = useState<number>(0);
   const [isSearching, setIsSearching] = useState(false);
 
-  // Загружаем сохраненные фильтры при инициализации
+  // Load saved filters on initialization
   useEffect(() => {
     const savedFilters = localStorage.getItem('mini-shop-filters');
     if (savedFilters) {
@@ -54,7 +54,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     }
   }, []);
 
-  // Извлекаем уникальные опции из всех продуктов
+  // Extract unique options from all products
   useEffect(() => {
     if (products.length === 0) return;
 
@@ -65,22 +65,22 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     let maxPrice = -Infinity;
 
     products.forEach(product => {
-      // Размеры
+      // Sizes
       if (product.sizes && Array.isArray(product.sizes)) {
         product.sizes.forEach((size: string) => allSizes.add(size));
       }
       
-      // Цвета
+      // Colors
       if (product.colors && Array.isArray(product.colors)) {
         product.colors.forEach((color: string) => allColors.add(color));
       }
       
-      // Бренды
+      // Brands
       if (product.brand) {
         allBrands.add(product.brand);
       }
       
-      // Цены
+      // Prices
       if (product.price) {
         minPrice = Math.min(minPrice, product.price);
         maxPrice = Math.max(maxPrice, product.price);
@@ -95,7 +95,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
       onSale: false
     });
 
-    // Устанавливаем начальный диапазон цен только если нет сохраненных фильтров
+    // Set initial price range only if no saved filters
     const savedFilters = localStorage.getItem('mini-shop-filters');
     if (!savedFilters) {
       setFilters(prev => ({
@@ -105,10 +105,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     }
   }, [products]);
 
-  // Применяем фильтры автоматически при каждом изменении
+  // Apply filters automatically on every change
   useEffect(() => {
     const filteredProducts = products.filter(product => {
-      // Фильтр по размерам
+      // Size filter
       if (filters.sizes.length > 0) {
         const hasMatchingSize = filters.sizes.some((size: string) => 
           product.sizes && product.sizes.includes(size)
@@ -116,7 +116,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
         if (!hasMatchingSize) return false;
       }
 
-      // Фильтр по цветам
+      // Color filter
       if (filters.colors.length > 0) {
         const hasMatchingColor = filters.colors.some((color: string) => 
           product.colors && product.colors.includes(color)
@@ -124,17 +124,17 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
         if (!hasMatchingColor) return false;
       }
 
-      // Фильтр по брендам
+      // Brand filter
       if (filters.brands.length > 0) {
         if (!filters.brands.includes(product.brand)) return false;
       }
 
-      // Фильтр по цене
+      // Price filter
       if (product.price < filters.priceRange[0] || product.price > filters.priceRange[1]) {
         return false;
       }
 
-      // Фильтр по скидке
+      // Sale filter
       if (filters.onSale && !product.onSale) {
         return false;
       }
@@ -142,12 +142,12 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
       return true;
     });
 
-    // Обновляем количество результатов
+    // Update results count
     setSearchResults(filteredProducts.length);
     
-    // Применяем фильтры
+    // Apply filters
     onFiltersChange(filteredProducts);
-  }, [filters, products]); // Убрали onFiltersChange из зависимостей
+  }, [filters, products]); // Removed onFiltersChange from dependencies
 
   const handleSizeChange = (size: string, checked: boolean) => {
     setFilters(prev => ({

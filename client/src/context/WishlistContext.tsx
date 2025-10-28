@@ -114,7 +114,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [loading, setLoading] = React.useState(false);
   const [isSynced, setIsSynced] = React.useState(false);
 
-  // Загрузка wishlist при входе пользователя
+  // Load wishlist when user logs in
   useEffect(() => {
     const loadWishlistFromServer = async () => {
       if (user && !isSynced) {
@@ -164,7 +164,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
           setLoading(false);
         }
       } else if (!user && !isSynced) {
-        // Пользователь не авторизован - загружаем из localStorage
+        // User not authenticated - load from localStorage
         const localWishlist = loadWishlistFromStorage();
         dispatch({ type: 'LOAD_WISHLIST', payload: localWishlist });
         setIsSynced(true);
@@ -175,12 +175,12 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
     loadWishlistFromServer();
   }, [user, isSynced]);
 
-  // Сохранение wishlist при изменениях
+  // Save wishlist on changes
   useEffect(() => {
     const saveWishlist = async () => {
       if (loading) return;
 
-      // Всегда сохраняем в localStorage для персистентности
+      // Always save to localStorage for persistence
       try {
         localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(state));
         console.log('💾 Wishlist saved to localStorage:', state.itemCount, 'items');
@@ -189,7 +189,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
       }
 
       if (user) {
-        // Пользователь авторизован - также сохраняем на сервере
+        // User authenticated - also save to server
         console.log('💾 Wishlist auto-saved to server:', state.itemCount, 'items');
       }
     };
@@ -203,7 +203,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
       addedAt: new Date().toISOString(),
     };
 
-    // Сначала добавляем локально для быстрого отклика
+    // First add locally for quick response
     dispatch({ type: 'ADD_TO_WISHLIST', payload: wishlistItem });
     
     if (user) {
@@ -216,7 +216,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
       } catch (error) {
         console.error('❌ Error adding item to server wishlist:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
     
@@ -224,7 +224,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   const removeFromWishlist = async (productId: string) => {
-    // Сначала удаляем локально для быстрого отклика
+    // First remove locally for quick response
     dispatch({ type: 'REMOVE_FROM_WISHLIST', payload: productId });
     
     if (user) {
@@ -239,7 +239,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
       } catch (error) {
         console.error('❌ Error removing item from server wishlist:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
   };
@@ -249,7 +249,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   const clearWishlist = async () => {
-    // Сначала очищаем локально для быстрого отклика
+    // First clear locally for quick response
     dispatch({ type: 'CLEAR_WISHLIST' });
     
     if (user) {
@@ -260,7 +260,7 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
       } catch (error) {
         console.error('❌ Error clearing wishlist on server:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
   };

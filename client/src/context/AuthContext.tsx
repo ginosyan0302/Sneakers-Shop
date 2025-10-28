@@ -28,7 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Загрузка данных из localStorage при инициализации
+  // Load data from localStorage on initialization
   useEffect(() => {
     const storedToken = localStorage.getItem('userToken');
     const storedUser = localStorage.getItem('user');
@@ -40,7 +40,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(false);
   }, []);
 
-  // Регистрация
+  // Registration
   const register = async (
     name: string,
     email: string,
@@ -72,7 +72,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Вход
+  // Login
   const login = async (email: string, password: string) => {
     try {
       const response = await axios.post(`${API_BASE_URL}/users/login`, {
@@ -95,9 +95,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Выход
+  // Logout
   const logout = () => {
-    // Сохраняем корзину в localStorage перед выходом
+    // Save cart to localStorage before logout
     try {
       const currentCart = localStorage.getItem('mini-shop-cart');
       if (currentCart) {

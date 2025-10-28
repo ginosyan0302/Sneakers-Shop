@@ -25,7 +25,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Градиентные дефиниции */}
+        {/* Gradient definitions */}
         <defs>
           <linearGradient id="sneakerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#1a1a1a" />
@@ -54,7 +54,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           </filter>
         </defs>
 
-        {/* Подошва кроссовка - более реалистичная */}
+        {/* Sneaker sole - more realistic */}
         <path
           d="M 8 65 Q 8 58 15 58 L 100 58 Q 107 58 110 62 L 112 68 Q 112 72 108 74 L 12 74 Q 8 74 8 70 Z"
           className="logo-sole"
@@ -64,7 +64,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinejoin="round"
         />
         
-        {/* Основная часть кроссовка - более детализированная */}
+        {/* Main sneaker body - more detailed */}
         <path
           d="M 15 58 L 18 40 Q 20 30 28 25 L 75 20 Q 85 18 92 22 L 105 35 L 108 50 L 100 58"
           className="logo-upper"
@@ -75,7 +75,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinecap="round"
         />
         
-        {/* Носок кроссовка - более реалистичный */}
+        {/* Sneaker toe - more realistic */}
         <path
           d="M 15 58 L 12 45 Q 10 35 15 30 Q 20 25 30 25 L 40 25"
           className="logo-toe"
@@ -86,7 +86,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinecap="round"
         />
         
-        {/* Дополнительная деталь носка */}
+        {/* Additional toe detail */}
         <path
           d="M 12 45 Q 8 40 12 35 Q 16 30 20 30"
           className="logo-toe-detail"
@@ -96,7 +96,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinejoin="round"
         />
         
-        {/* Боковая полоска - более реалистичная */}
+        {/* Side stripe - more realistic */}
         <path
           d="M 25 50 Q 40 35 60 32 Q 80 30 95 40"
           className="logo-side-stripe"
@@ -108,7 +108,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           filter="url(#glow)"
         />
         
-        {/* Шнурки - более реалистичные */}
+        {/* Laces - more realistic */}
         <circle cx="35" cy="32" r="2.5" className="logo-lace" fill="#000000" stroke="#333333" strokeWidth="1" />
         <circle cx="45" cy="30" r="2.5" className="logo-lace" fill="#000000" stroke="#333333" strokeWidth="1" />
         <circle cx="55" cy="28" r="2.5" className="logo-lace" fill="#000000" stroke="#333333" strokeWidth="1" />
@@ -116,7 +116,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
         <circle cx="75" cy="26" r="2.5" className="logo-lace" fill="#000000" stroke="#333333" strokeWidth="1" />
         <circle cx="85" cy="28" r="2.5" className="logo-lace" fill="#000000" stroke="#333333" strokeWidth="1" />
         
-        {/* Пятка - более детализированная */}
+        {/* Heel - more detailed */}
         <path
           d="M 92 22 L 98 26 L 105 35 L 100 45 L 92 40"
           className="logo-heel"
@@ -126,7 +126,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinejoin="round"
         />
         
-        {/* Дополнительные детали пятки */}
+        {/* Additional heel details */}
         <path
           d="M 95 25 Q 100 30 105 35"
           className="logo-heel-detail"
@@ -136,7 +136,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinejoin="round"
         />
         
-        {/* Swoosh - более реалистичный */}
+        {/* Swoosh - more realistic */}
         <path
           d="M 20 45 Q 40 40 60 42 Q 80 44 95 50"
           className="logo-swoosh"
@@ -148,7 +148,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           filter="url(#glow)"
         />
         
-        {/* Дополнительные детали кроссовка */}
+        {/* Additional sneaker details */}
         <path
           d="M 30 35 Q 50 32 70 35"
           className="logo-detail"
@@ -159,7 +159,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinecap="round"
         />
         
-        {/* Детали на подошве - более реалистичные */}
+        {/* Sole details - more realistic */}
         <path
           d="M 20 60 Q 30 58 40 60 Q 50 62 60 60 Q 70 58 80 60 Q 90 62 100 60"
           className="logo-sole-detail"
@@ -170,7 +170,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinecap="round"
         />
         
-        {/* Дополнительные линии подошвы */}
+        {/* Additional sole lines */}
         <path
           d="M 25 62 Q 35 60 45 62 Q 55 64 65 62 Q 75 60 85 62 Q 95 64 105 62"
           className="logo-sole-line"
@@ -180,11 +180,11 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', variant = 'light' }) => {
           strokeLinejoin="round"
         />
         
-        {/* Декоративные элементы - оранжевые акценты */}
+        {/* Decorative elements - orange accents */}
         <circle cx="50" cy="45" r="1.5" className="logo-accent" fill="url(#accentGradient)" />
         <circle cx="70" cy="42" r="1" className="logo-accent" fill="url(#accentGradient)" />
         
-        {/* Тени для глубины - более мягкие */}
+        {/* Shadows for depth - softer */}
         <path
           d="M 15 58 L 18 40 Q 20 30 28 25 L 75 20 Q 85 18 92 22 L 105 35 L 108 50 L 100 58"
           stroke="rgba(0,0,0,0.2)"

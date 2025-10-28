@@ -7,5 +7,14 @@
     "phone": "+374 99 123456",
     "address": "Test Street 123",
     "createdAt": "2025-10-22T15:02:33.892Z"
+  },
+  {
+    "_id": "user_2_armenia",
+    "name": "Արամ Պետրոսյան",
+    "email": "aram.petrosyan@email.com",
+    "password": "$2a$10$5muMt42UCThTt2EXLYV0Fuez2rtAioAACUn46EAYxEK08UdqHcfZm",
+    "phone": "+374 55 987654",
+    "address": "Աբովյան փողոց 45, Երևան",
+    "createdAt": "2025-10-23T10:30:00.000Z"
   }
 ]

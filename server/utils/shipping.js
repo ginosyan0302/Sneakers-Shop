@@ -39,3 +39,6 @@ module.exports = {
   FIXED_SHIPPING_COST
 };
 
+
+
+

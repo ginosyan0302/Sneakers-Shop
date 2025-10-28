@@ -7,7 +7,8 @@ const {
   updateProduct,
   deleteProduct,
   getFeaturedProducts,
-  getCategories
+  getCategories,
+  getCacheStats
 } = require('../controllers/productController');
 const { uploadMultiple, handleUploadError } = require('../middleware/upload');
 const { authenticateToken } = require('../middleware/auth');
@@ -16,6 +17,7 @@ const { authenticateToken } = require('../middleware/auth');
 router.get('/', getProducts);
 router.get('/featured', getFeaturedProducts);
 router.get('/categories', getCategories);
+router.get('/cache-stats', authenticateToken, getCacheStats);
 router.get('/:id', getProductById);
 
 // Protected routes (admin only)

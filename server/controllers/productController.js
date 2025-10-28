@@ -1,6 +1,7 @@
 const { Product } = require('../models');
 const path = require('path');
 const fs = require('fs');
+const { getCachedProducts, getCachedMeta, clearProductCache, clearMetaCache } = require('../utils/cache');
 
 // Generate unique ID
 const generateId = () => {
@@ -23,61 +24,80 @@ const getProducts = async (req, res) => {
       sortOrder = 'desc'
     } = req.query;
 
-    // Build filter object
-    const filter = {};
-    
-    if (category) filter.category = category;
-    if (subcategory) {
-      // Case-insensitive subcategory search
-      filter.subcategory = { $regex: new RegExp(`^${subcategory}$`, 'i') };
-    }
-    if (brand) filter.brand = brand;
-    
-    if (minPrice || maxPrice) {
-      filter.price = {};
-      if (minPrice) filter.price.$gte = parseFloat(minPrice);
-      if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
-    }
-    
-    if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { brand: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } }
-      ];
-    }
+    // Параметры для кэша
+    const cacheParams = {
+      page: parseInt(page),
+      limit: parseInt(limit),
+      category,
+      subcategory,
+      brand,
+      minPrice,
+      maxPrice,
+      search,
+      sortBy,
+      sortOrder
+    };
 
-    // Pagination
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-
-    // Sort object
-    const sort = {};
-    sort[sortBy] = sortOrder.toLowerCase() === 'asc' ? 1 : -1;
-
-    // Query products
-    const [products, count] = await Promise.all([
-      Product.find(filter)
-        .sort(sort)
-        .limit(parseInt(limit))
-        .skip(skip),
-      Product.countDocuments(filter)
-    ]);
-
-    const totalPages = Math.ceil(count / parseInt(limit));
-
-    console.log(`📦 Fetched ${products.length} products (page ${page}/${totalPages})`);
-
-    res.json({
-      success: true,
-      data: products,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages,
-        totalProducts: count,
-        hasNext: parseInt(page) < totalPages,
-        hasPrev: parseInt(page) > 1
+    // Используем кэшированную функцию
+    const result = await getCachedProducts(cacheParams, async () => {
+      // Build filter object
+      const filter = {};
+      
+      if (category) filter.category = category;
+      if (subcategory) {
+        // Case-insensitive subcategory search
+        filter.subcategory = { $regex: new RegExp(`^${subcategory}$`, 'i') };
       }
+      if (brand) filter.brand = brand;
+      
+      if (minPrice || maxPrice) {
+        filter.price = {};
+        if (minPrice) filter.price.$gte = parseFloat(minPrice);
+        if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
+      }
+      
+      if (search) {
+        filter.$or = [
+          { name: { $regex: search, $options: 'i' } },
+          { brand: { $regex: search, $options: 'i' } },
+          { category: { $regex: search, $options: 'i' } }
+        ];
+      }
+
+      // Pagination
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+
+      // Sort object
+      const sort = {};
+      sort[sortBy] = sortOrder.toLowerCase() === 'asc' ? 1 : -1;
+
+      // Query products
+      const [products, count] = await Promise.all([
+        Product.find(filter)
+          .sort(sort)
+          .limit(parseInt(limit))
+          .skip(skip),
+        Product.countDocuments(filter)
+      ]);
+
+      const totalPages = Math.ceil(count / parseInt(limit));
+
+      console.log(`📦 Fetched ${products.length} products (page ${page}/${totalPages})`);
+
+      return {
+        success: true,
+        data: products,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages,
+          totalProducts: count,
+          hasNext: parseInt(page) < totalPages,
+          hasPrev: parseInt(page) > 1
+        }
+      };
     });
+
+    res.json(result);
   } catch (error) {
     console.error('❌ Get products error:', error);
     res.status(500).json({
@@ -121,6 +141,7 @@ const createProduct = async (req, res) => {
   try {
     const {
       name,
+      sku,
       brand,
       price,
       originalPrice,
@@ -145,6 +166,7 @@ const createProduct = async (req, res) => {
     const productData = {
       _id: generateId(),
       name,
+      sku,
       brand,
       price: parseFloat(price),
       originalPrice: originalPrice ? parseFloat(originalPrice) : null,
@@ -163,6 +185,9 @@ const createProduct = async (req, res) => {
     const product = await Product.create(productData);
 
     console.log('✅ Product created:', product._id);
+    
+    // Очищаем кэш при создании нового товара
+    clearProductCache();
 
     res.status(201).json({
       success: true,
@@ -193,6 +218,7 @@ const updateProduct = async (req, res) => {
 
     const {
       name,
+      sku,
       brand,
       price,
       originalPrice,
@@ -203,8 +229,36 @@ const updateProduct = async (req, res) => {
       category,
       stockQuantity,
       featured,
-      onSale
+      onSale,
+      existingImages
     } = req.body;
+
+    // Handle existing images (for removal/reordering)
+    if (existingImages !== undefined) {
+      const existingImagesArray = typeof existingImages === 'string' 
+        ? JSON.parse(existingImages) 
+        : existingImages;
+      
+      // Find images that were removed
+      const removedImages = product.images.filter(img => !existingImagesArray.includes(img));
+      
+      // Delete removed image files from filesystem
+      removedImages.forEach(imagePath => {
+        // Skip external URLs
+        if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+          return;
+        }
+        
+        const fullPath = path.join(__dirname, '../../', imagePath);
+        if (fs.existsSync(fullPath)) {
+          fs.unlinkSync(fullPath);
+          console.log('🗑️ Deleted removed image:', imagePath);
+        }
+      });
+      
+      // Update the images array with the new order and removed images
+      product.images = existingImagesArray;
+    }
 
     // Handle new uploaded images
     if (req.files && req.files.length > 0) {
@@ -214,6 +268,7 @@ const updateProduct = async (req, res) => {
 
     // Update fields
     if (name !== undefined) product.name = name;
+    if (sku !== undefined) product.sku = sku;
     if (brand !== undefined) product.brand = brand;
     if (price !== undefined) product.price = parseFloat(price);
     if (originalPrice !== undefined) product.originalPrice = parseFloat(originalPrice);
@@ -236,6 +291,9 @@ const updateProduct = async (req, res) => {
     await product.save();
 
     console.log('✅ Product updated:', product._id);
+    
+    // Очищаем кэш при обновлении товара
+    clearProductCache();
 
     res.json({
       success: true,
@@ -283,6 +341,9 @@ const deleteProduct = async (req, res) => {
     await Product.deleteOne({ _id: req.params.id });
 
     console.log('✅ Product deleted:', req.params.id);
+    
+    // Очищаем кэш при удалении товара
+    clearProductCache();
 
     res.json({
       success: true,
@@ -363,6 +424,26 @@ const getCategories = async (req, res) => {
   }
 };
 
+// Get cache statistics (admin only)
+const getCacheStats = async (req, res) => {
+  try {
+    const { getCacheStats } = require('../utils/cache');
+    const stats = getCacheStats();
+    
+    res.json({
+      success: true,
+      data: stats
+    });
+  } catch (error) {
+    console.error('❌ Get cache stats error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching cache statistics',
+      error: process.env.NODE_ENV === 'development' ? error.message : {}
+    });
+  }
+};
+
 module.exports = {
   getProducts,
   getProductById,
@@ -370,5 +451,6 @@ module.exports = {
   updateProduct,
   deleteProduct,
   getFeaturedProducts,
-  getCategories
+  getCategories,
+  getCacheStats
 };

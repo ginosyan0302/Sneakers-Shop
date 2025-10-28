@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 // API Base URL
-// В режиме разработки используем proxy из package.json
-const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
+// Use full URL instead of proxy for better compatibility
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 // Create axios instance
 const api = axios.create({
@@ -16,11 +16,20 @@ const api = axios.create({
 // Request interceptor to add auth token
 api.interceptors.request.use(
   (config) => {
-    // Проверяем, это admin или user запрос
+    // Check if this is admin, orders or products request
     const isAdminRoute = config.url?.includes('/admin');
-    const token = isAdminRoute 
-      ? localStorage.getItem('adminToken')
-      : localStorage.getItem('userToken');
+    const isOrderRoute = config.url?.includes('/orders');
+    const isProductRoute = config.url?.includes('/products');
+    
+    let token = null;
+    
+    if (isAdminRoute || isOrderRoute || isProductRoute) {
+      // For admin, orders and products we use adminToken
+      token = localStorage.getItem('adminToken');
+    } else {
+      // For others - userToken
+      token = localStorage.getItem('userToken');
+    }
     
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -38,13 +47,16 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       const isAdminRoute = error.config?.url?.includes('/admin');
-      if (isAdminRoute) {
+      const isOrderRoute = error.config?.url?.includes('/orders');
+      const isProductRoute = error.config?.url?.includes('/products');
+      
+      if (isAdminRoute || isOrderRoute || isProductRoute) {
         localStorage.removeItem('adminToken');
         window.location.href = '/admin';
       } else {
         localStorage.removeItem('userToken');
         localStorage.removeItem('user');
-        // Не делаем редирект для пользователей - пусть просто показывается ошибка
+        // Don't redirect for users - just show error
       }
     }
     return Promise.reject(error);
@@ -124,6 +136,13 @@ export const orderAPI = {
   // Update order status (admin only)
   updateOrderStatus: (id: string, status: string) => api.put(`/orders/${id}/status`, { status }),
 
+  // Update order payment status (admin only)
+  updateOrderPaymentStatus: (id: string, paymentStatus: string) => 
+    api.put(`/orders/${id}/payment-status`, { paymentStatus }),
+
+  // Delete order (admin only)
+  deleteOrder: (id: string) => api.delete(`/orders/${id}`),
+
   // Get order statistics (admin only)
   getOrderStats: () => api.get('/orders/stats'),
 };
@@ -187,6 +206,16 @@ export const adminAPI = {
 
   // Deactivate admin (super admin only)
   deactivateAdmin: (id: string) => api.put(`/admin/${id}/deactivate`),
+
+  // Get all users (admin only)
+  getAllUsers: (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  }) => api.get('/admin/users', { params }),
+
+  // Delete user (admin only)
+  deleteUser: (userId: string) => api.delete(`/admin/users/${userId}`),
 };
 
 // Utility functions

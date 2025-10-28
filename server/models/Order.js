@@ -62,11 +62,23 @@ const orderSchema = new mongoose.Schema({
   status: {
     type: String,
     required: true,
-    default: 'pending',
+    default: 'New',
     enum: {
-      values: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
+      values: ['New', 'In progress', 'Delivered', 'Canceled'],
       message: '{VALUE} is not a valid status'
     }
+  },
+  paymentStatus: {
+    type: String,
+    default: 'Pending',
+    enum: {
+      values: ['Paid', 'Pending', 'Failed'],
+      message: '{VALUE} is not a valid payment status'
+    }
+  },
+  orderNumber: {
+    type: String,
+    default: () => 'ORD-' + Date.now().toString(36).toUpperCase()
   },
   notes: {
     type: String,

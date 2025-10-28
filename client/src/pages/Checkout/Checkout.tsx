@@ -32,7 +32,7 @@ const Checkout: React.FC = () => {
     address: ''
   });
 
-  // Автозаполнение данных пользователя
+  // Auto-fill user data
   useEffect(() => {
     if (isAuthenticated && user) {
       setFormData(prev => ({

@@ -5,6 +5,8 @@ const {
   getOrders,
   getOrderById,
   updateOrderStatus,
+  updateOrderPaymentStatus,
+  deleteOrder,
   getOrderStats,
   getUserOrders
 } = require('../controllers/orderController');
@@ -47,5 +49,7 @@ router.get('/', authenticateToken, getOrders);
 router.get('/stats', authenticateToken, getOrderStats);
 router.get('/:id', authenticateToken, getOrderById);
 router.put('/:id/status', authenticateToken, updateOrderStatus);
+router.put('/:id/payment-status', authenticateToken, updateOrderPaymentStatus);
+router.delete('/:id', authenticateToken, deleteOrder);
 
 module.exports = router;

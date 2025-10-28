@@ -9,9 +9,9 @@
     "items": [
       {
         "product": "prod_001",
-        "productName": "Nike Air Max 270",
+        "productName": "Air Max 270",
         "productBrand": "Nike",
-        "productImage": "/uploads/nike-air-max-270-1.jpg",
+        "productImage": "https://images.unsplash.com/photo-1542291026-7eec264c27ff",
         "quantity": 1,
         "size": "9",
         "color": "Black",
@@ -19,11 +19,155 @@
       }
     ],
     "totalAmount": 150,
+    "shippingCost": 10,
+    "subtotal": 140,
     "paymentMethod": "card",
-    "status": "delivered",
+    "status": "Delivered",
+    "paymentStatus": "Paid",
+    "orderNumber": "ORD-001",
     "notes": "Delivered successfully",
     "createdAt": "2025-10-22T15:02:33.892Z",
     "updatedAt": "2025-10-22T15:02:33.892Z"
+  },
+  {
+    "_id": "order_002",
+    "userId": "mh24h02smwwkeivd8wc",
+    "customerName": "Test User",
+    "customerEmail": "test@example.com",
+    "customerPhone": "+374 99 123456",
+    "shippingAddress": "Test Street 123",
+    "items": [
+      {
+        "product": "prod_002",
+        "productName": "Air Force 1",
+        "productBrand": "Nike",
+        "productImage": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa",
+        "quantity": 2,
+        "size": "10",
+        "color": "White",
+        "price": 90
+      },
+      {
+        "product": "prod_003",
+        "productName": "Stan Smith",
+        "productBrand": "Adidas",
+        "productImage": "https://images.unsplash.com/photo-1549298916-b41d501d3772",
+        "quantity": 1,
+        "size": "8",
+        "color": "Green",
+        "price": 80
+      }
+    ],
+    "totalAmount": 270,
+    "shippingCost": 15,
+    "subtotal": 255,
+    "paymentMethod": "online",
+    "status": "In progress",
+    "paymentStatus": "Paid",
+    "orderNumber": "ORD-002",
+    "notes": "Processing order",
+    "createdAt": "2025-10-23T09:15:22.123Z",
+    "updatedAt": "2025-10-23T09:15:22.123Z"
+  },
+  {
+    "_id": "order_003",
+    "userId": "user_2_armenia",
+    "customerName": "Արամ Պետրոսյան",
+    "customerEmail": "aram.petrosyan@email.com",
+    "customerPhone": "+374 55 987654",
+    "shippingAddress": "Աբովյան փողոց 45, Երևան",
+    "items": [
+      {
+        "product": "prod_004",
+        "productName": "Air Jordan 1",
+        "productBrand": "Jordan",
+        "productImage": "https://images.unsplash.com/photo-1556906781-9a412961c28c",
+        "quantity": 1,
+        "size": "11",
+        "color": "Red",
+        "price": 170
+      }
+    ],
+    "totalAmount": 170,
+    "shippingCost": 12,
+    "subtotal": 158,
+    "paymentMethod": "card",
+    "status": "New",
+    "paymentStatus": "Pending",
+    "orderNumber": "ORD-003",
+    "notes": "New order from Armenia",
+    "createdAt": "2025-10-23T14:30:45.789Z",
+    "updatedAt": "2025-10-23T14:30:45.789Z"
+  },
+  {
+    "_id": "order_004",
+    "userId": "user_2_armenia",
+    "customerName": "Արամ Պետրոսյան",
+    "customerEmail": "aram.petrosyan@email.com",
+    "customerPhone": "+374 55 987654",
+    "shippingAddress": "Աբովյան փողոց 45, Երևան",
+    "items": [
+      {
+        "product": "prod_005",
+        "productName": "Ultraboost 22",
+        "productBrand": "Adidas",
+        "productImage": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa",
+        "quantity": 1,
+        "size": "9",
+        "color": "Blue",
+        "price": 180
+      },
+      {
+        "product": "prod_006",
+        "productName": "Old Skool",
+        "productBrand": "Vans",
+        "productImage": "https://images.unsplash.com/photo-1549298916-b41d501d3772",
+        "quantity": 1,
+        "size": "10",
+        "color": "Black",
+        "price": 65
+      }
+    ],
+    "totalAmount": 245,
+    "shippingCost": 20,
+    "subtotal": 225,
+    "paymentMethod": "cash",
+    "status": "Delivered",
+    "paymentStatus": "Paid",
+    "orderNumber": "ORD-004",
+    "notes": "Delivered to Armenia address",
+    "createdAt": "2025-10-20T11:45:12.456Z",
+    "updatedAt": "2025-10-21T16:20:30.123Z"
+  },
+  {
+    "_id": "order_005",
+    "userId": "mh24h02smwwkeivd8wc",
+    "customerName": "Test User",
+    "customerEmail": "test@example.com",
+    "customerPhone": "+374 99 123456",
+    "shippingAddress": "Test Street 123",
+    "items": [
+      {
+        "product": "prod_007",
+        "productName": "Chuck Taylor All Star",
+        "productBrand": "Converse",
+        "productImage": "https://images.unsplash.com/photo-1549298916-b41d501d3772",
+        "quantity": 1,
+        "size": "8",
+        "color": "White",
+        "price": 55
+      }
+    ],
+    "totalAmount": 55,
+    "shippingCost": 8,
+    "subtotal": 47,
+    "paymentMethod": "online",
+    "status": "Canceled",
+    "paymentStatus": "Failed",
+    "orderNumber": "ORD-005",
+    "notes": "Payment failed, order canceled",
+    "createdAt": "2025-10-23T16:20:15.321Z",
+    "updatedAt": "2025-10-23T16:25:45.654Z"
   }
 ]
 

@@ -41,6 +41,10 @@ function App() {
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/checkout" element={<Checkout />} />
                     <Route path="/admin" element={<Admin />} />
+                    <Route path="/admin/orders" element={<Admin />} />
+                    <Route path="/admin/products" element={<Admin />} />
+                    <Route path="/admin/users" element={<Admin />} />
+                    <Route path="/admin/settings" element={<Admin />} />
                     <Route path="/category/:categoryName" element={<Category />} />
                     <Route path="/category/:categoryName/:subcategoryName" element={<Category />} />
                     <Route path="/search" element={<Search />} />

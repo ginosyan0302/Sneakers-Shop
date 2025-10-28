@@ -12,7 +12,17 @@ app.use(helmet());
 app.use(cors({
   origin: process.env.NODE_ENV === 'production' 
     ? ['https://yourdomain.com'] 
-    : ['http://localhost:3000'],
+    : function (origin, callback) {
+        // Allow requests with no origin (like mobile apps or curl requests)
+        if (!origin) return callback(null, true);
+        
+        // Allow localhost and any IP in 192.168.x.x range
+        if (origin.includes('localhost') || origin.match(/^http:\/\/192\.168\.\d+\.\d+:3000$/)) {
+          return callback(null, true);
+        }
+        
+        return callback(new Error('Not allowed by CORS'));
+      },
   credentials: true
 }));
 
@@ -73,9 +83,11 @@ app.use('*', (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🌐 Frontend: http://localhost:3000`);
+  console.log(`🌐 Frontend (Network): http://192.168.15.103:3000`);
   console.log(`🔌 Backend API: http://localhost:${PORT}/api`);
+  console.log(`🔌 Backend API (Network): http://192.168.15.103:${PORT}/api`);
 });

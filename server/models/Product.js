@@ -1,10 +1,6 @@
 const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema({
-  _id: {
-    type: String,
-    required: true
-  },
   name: {
     type: String,
     required: [true, 'Product name is required'],
@@ -15,6 +11,18 @@ const productSchema = new mongoose.Schema({
   brand: {
     type: String,
     required: [true, 'Brand is required'],
+    trim: true
+  },
+  sku: {
+    type: String,
+    required: [true, 'SKU is required'],
+    unique: true,
+    trim: true
+  },
+  productId: {
+    type: String,
+    required: true,
+    unique: true,
     trim: true
   },
   price: {

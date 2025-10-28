@@ -114,3 +114,6 @@ const CurrencySwitcher: React.FC = () => {
 
 export default CurrencySwitcher;
 
+
+
+

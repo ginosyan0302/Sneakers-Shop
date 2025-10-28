@@ -1,0 +1,223 @@
+/* Confirmation Dialog Styles */
+.confirmation-dialog-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.confirmation-dialog {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 400px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: hidden;
+  animation: slideIn 0.3s ease-out;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dialog-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.dialog-icon.success {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.dialog-icon.warning {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.dialog-icon.danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.dialog-icon.info {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.4;
+}
+
+.dialog-content {
+  padding: 16px 24px 20px;
+}
+
+.dialog-message {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* Progress bar styles */
+.dialog-progress {
+  height: 3px;
+  background: #e5e7eb;
+  margin: 0 24px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dialog-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+.dialog-progress.success .dialog-progress-bar {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+.dialog-progress.warning .dialog-progress-bar {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+}
+
+.dialog-progress.danger .dialog-progress-bar {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  padding: 16px 24px 20px;
+  justify-content: flex-end;
+}
+
+.dialog-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  min-width: 80px;
+}
+
+.dialog-btn-cancel {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.dialog-btn-cancel:hover {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.dialog-btn-confirm {
+  color: white;
+}
+
+.dialog-btn-confirm.success {
+  background: #16a34a;
+}
+
+.dialog-btn-confirm.success:hover {
+  background: #15803d;
+}
+
+.dialog-btn-confirm.warning {
+  background: #d97706;
+}
+
+.dialog-btn-confirm.warning:hover {
+  background: #b45309;
+}
+
+.dialog-btn-confirm.danger {
+  background: #dc2626;
+}
+
+.dialog-btn-confirm.danger:hover {
+  background: #b91c1c;
+}
+
+.dialog-btn-confirm.info {
+  background: #2563eb;
+}
+
+.dialog-btn-confirm.info:hover {
+  background: #1d4ed8;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .confirmation-dialog {
+    width: 95%;
+    margin: 20px;
+  }
+  
+  .dialog-header {
+    padding: 16px 20px 12px;
+  }
+  
+  .dialog-content {
+    padding: 12px 20px 16px;
+  }
+  
+  .dialog-actions {
+    padding: 12px 20px 16px;
+    flex-direction: column;
+  }
+  
+  .dialog-btn {
+    width: 100%;
+  }
+}

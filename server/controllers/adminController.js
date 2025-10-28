@@ -21,6 +21,8 @@ const login = async (req, res) => {
 
     // Find admin by username
     let admin = await Admin.findOne({ username });
+    console.log('🔍 Looking for admin with username:', username);
+    console.log('🔍 Found admin:', admin ? 'Yes' : 'No');
 
     // Create default admin if doesn't exist
     if (!admin) {
@@ -46,7 +48,10 @@ const login = async (req, res) => {
     }
 
     // Compare password
+    console.log('🔐 Comparing password for admin:', admin.username);
+    console.log('🔐 Stored password hash:', admin.password);
     const isPasswordValid = await bcrypt.compare(password, admin.password);
+    console.log('🔐 Password valid:', isPasswordValid);
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -190,8 +195,92 @@ const updateProfile = async (req, res) => {
   }
 };
 
+// Get all users (admin only)
+const getAllUsers = async (req, res) => {
+  try {
+    const { page = 1, limit = 50, search = '' } = req.query;
+    const { User } = require('../models');
+
+    // Build filter
+    const filter = {};
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    // Pagination
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const [users, count] = await Promise.all([
+      User.find(filter, { password: 0 })
+        .sort({ createdAt: -1 })
+        .limit(parseInt(limit))
+        .skip(skip),
+      User.countDocuments(filter)
+    ]);
+
+    const totalPages = Math.ceil(count / parseInt(limit));
+
+    console.log(`👥 Fetched ${users.length} users (page ${page}/${totalPages})`);
+
+    res.json({
+      success: true,
+      data: users,
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages,
+        totalUsers: count,
+        hasNext: parseInt(page) < totalPages,
+        hasPrev: parseInt(page) > 1
+      }
+    });
+  } catch (error) {
+    console.error('❌ Get all users error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching users',
+      error: process.env.NODE_ENV === 'development' ? error.message : {}
+    });
+  }
+};
+
+// Delete user (admin only)
+const deleteUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { User } = require('../models');
+
+    const user = await User.findByIdAndDelete(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    console.log('✅ User deleted:', user.email);
+
+    res.json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+  } catch (error) {
+    console.error('❌ Delete user error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error deleting user',
+      error: process.env.NODE_ENV === 'development' ? error.message : {}
+    });
+  }
+};
+
 module.exports = {
   login,
   getProfile,
-  updateProfile
+  updateProfile,
+  getAllUsers,
+  deleteUser
 };

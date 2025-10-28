@@ -39,14 +39,14 @@ const Profile: React.FC = () => {
   const [saveLoading, setSaveLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
-  // Редирект если не авторизован
+  // Redirect if not authenticated
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       navigate('/login');
     }
   }, [isAuthenticated, authLoading, navigate]);
 
-  // Загрузка данных пользователя
+  // Load user data
   useEffect(() => {
     if (user) {
       setFormData({
@@ -57,7 +57,7 @@ const Profile: React.FC = () => {
     }
   }, [user]);
 
-  // Загрузка заказов
+  // Load orders
   useEffect(() => {
     if (activeTab === 'orders' && isAuthenticated) {
       fetchOrders();
@@ -100,7 +100,7 @@ const Profile: React.FC = () => {
       setMessage({ type: 'success', text: 'Profile updated successfully!' });
       setEditMode(false);
       
-      // Обновляем localStorage
+      // Update localStorage
       if (user) {
         const updatedUser = { ...user, ...formData };
         localStorage.setItem('user', JSON.stringify(updatedUser));

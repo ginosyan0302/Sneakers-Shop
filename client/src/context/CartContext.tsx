@@ -183,13 +183,13 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSynced, setIsSynced] = React.useState(false);
 
-  // Загрузка корзины при входе пользователя
+  // Load cart when user logs in
   useEffect(() => {
     const loadCartFromServer = async () => {
       if (user && !isSynced) {
         try {
           setIsLoading(true);
-          const userId = user._id; // Используем _id из MongoDB
+          const userId = user._id; // Use _id from MongoDB
           console.log('📥 Loading cart from server for user:', userId);
           
           const response = await api.get('/cart');
@@ -201,7 +201,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               console.log('🔄 Syncing local cart with server...');
               await api.post('/cart/sync', { items: localCart.items });
               
-              // Перезагружаем корзину после синхронизации
+              // Reload cart after sync
               const updatedResponse = await api.get('/cart');
               if (updatedResponse.data.success) {
                 dispatch({ type: 'LOAD_CART', payload: updatedResponse.data.data });
@@ -225,7 +225,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setIsLoading(false);
         }
       } else if (!user && !isSynced) {
-        // Пользователь не авторизован - загружаем из localStorage
+        // User not authenticated - load from localStorage
         const localCart = loadCartFromStorage();
         dispatch({ type: 'LOAD_CART', payload: localCart });
         setIsSynced(true);
@@ -236,12 +236,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     loadCartFromServer();
   }, [user, isSynced]);
 
-  // Сохранение корзины при изменениях
+  // Save cart on changes
   useEffect(() => {
     const saveCart = async () => {
       if (isLoading) return;
 
-      // Всегда сохраняем в localStorage для персистентности
+      // Always save to localStorage for persistence
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state));
         console.log('💾 Cart saved to localStorage:', state.itemCount, 'items');
@@ -250,7 +250,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (user) {
-        // Пользователь авторизован - также сохраняем на сервере
+        // User authenticated - also save to server
         console.log('💾 Cart auto-saved to server:', state.itemCount, 'items');
       }
     };
@@ -259,7 +259,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [state, user, isLoading]);
 
   const addItem = async (item: Omit<CartItem, 'quantity'>) => {
-    // Сначала добавляем локально для быстрого отклика
+    // First add locally for quick response
     dispatch({ type: 'ADD_ITEM', payload: item });
     
     if (user) {
@@ -280,16 +280,16 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       } catch (error) {
         console.error('❌ Error adding item to server cart:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
     
-    // Возвращаем Promise для правильной работы с await
+    // Return Promise for proper await handling
     return Promise.resolve();
   };
 
   const removeItem = async (id: string, size: string, color: string) => {
-    // Сначала удаляем локально для быстрого отклика
+    // First remove locally for quick response
     dispatch({ type: 'REMOVE_ITEM', payload: { id, size, color } });
     
     if (user) {
@@ -304,13 +304,13 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       } catch (error) {
         console.error('❌ Error removing item from server cart:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
   };
 
   const updateQuantity = async (id: string, size: string, color: string, quantity: number) => {
-    // Сначала обновляем локально для быстрого отклика
+    // First update locally for quick response
     dispatch({ type: 'UPDATE_QUANTITY', payload: { id, size, color, quantity } });
     
     if (user) {
@@ -328,13 +328,13 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       } catch (error) {
         console.error('❌ Error updating cart on server:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
   };
 
   const clearCart = async () => {
-    // Сначала очищаем локально для быстрого отклика
+    // First clear locally for quick response
     dispatch({ type: 'CLEAR_CART' });
     
     if (user) {
@@ -345,7 +345,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       } catch (error) {
         console.error('❌ Error clearing cart on server:', error);
-        // Локальное состояние уже обновлено
+        // Local state already updated
       }
     }
   };

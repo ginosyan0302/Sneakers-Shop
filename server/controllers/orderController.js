@@ -51,6 +51,7 @@ const createOrder = async (req, res) => {
     // Create order
     const orderData = {
       _id: generateId(),
+      orderNumber: 'ORD-' + Date.now().toString(36).toUpperCase(),
       customerName: customer.name,
       customerEmail: customer.email,
       customerPhone: customer.phone,
@@ -61,7 +62,8 @@ const createOrder = async (req, res) => {
       totalAmount,
       paymentMethod,
       notes: notes || '',
-      status: 'pending',
+      status: 'New',
+      paymentStatus: 'Pending',
       // Add userId if user is authenticated
       userId: req.user ? req.user.id : null
     };
@@ -104,13 +106,24 @@ const getOrders = async (req, res) => {
       Order.countDocuments(filter)
     ]);
 
+    // Transform orders to include customer object
+    const transformedOrders = orders.map(order => ({
+      ...order.toObject(),
+      customer: {
+        name: order.customerName,
+        email: order.customerEmail,
+        phone: order.customerPhone,
+        address: order.shippingAddress
+      }
+    }));
+
     const totalPages = Math.ceil(count / parseInt(limit));
 
     console.log(`📦 Fetched ${orders.length} orders (page ${page}/${totalPages})`);
 
     res.json({
       success: true,
-      data: orders,
+      data: transformedOrders,
       pagination: {
         currentPage: parseInt(page),
         totalPages,
@@ -141,11 +154,40 @@ const getOrderById = async (req, res) => {
       });
     }
 
+    // Populate product details for each item
+    const populatedItems = await Promise.all(
+      order.items.map(async (item) => {
+        const product = await Product.findById(item.product);
+        return {
+          ...item.toObject(),
+          product: product ? {
+            _id: product._id,
+            name: product.name,
+            brand: product.brand,
+            price: product.price,
+            images: product.images || []
+          } : null
+        };
+      })
+    );
+
     console.log('📦 Order fetched:', order._id);
+
+    // Transform order to include customer object and populated items
+    const transformedOrder = {
+      ...order.toObject(),
+      customer: {
+        name: order.customerName,
+        email: order.customerEmail,
+        phone: order.customerPhone,
+        address: order.shippingAddress
+      },
+      items: populatedItems
+    };
 
     res.json({
       success: true,
-      data: order
+      data: transformedOrder
     });
   } catch (error) {
     console.error('❌ Get order error:', error);
@@ -169,7 +211,7 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
-    const validStatuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+    const validStatuses = ['New', 'In progress', 'Delivered', 'Canceled'];
     if (!validStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
@@ -206,6 +248,85 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// Update order payment status (admin only)
+const updateOrderPaymentStatus = async (req, res) => {
+  try {
+    const { paymentStatus } = req.body;
+
+    if (!paymentStatus) {
+      return res.status(400).json({
+        success: false,
+        message: 'Payment status is required'
+      });
+    }
+
+    const validStatuses = ['Paid', 'Pending', 'Failed'];
+    if (!validStatuses.includes(paymentStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid payment status. Must be one of: ${validStatuses.join(', ')}`
+      });
+    }
+
+    const order = await Order.findOne({ _id: req.params.id });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
+
+    order.paymentStatus = paymentStatus;
+    await order.save();
+
+    console.log('✅ Order payment status updated:', order._id, 'to', paymentStatus);
+
+    res.json({
+      success: true,
+      message: 'Order payment status updated successfully',
+      data: order
+    });
+  } catch (error) {
+    console.error('❌ Update order payment status error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating order payment status',
+      error: process.env.NODE_ENV === 'development' ? error.message : {}
+    });
+  }
+};
+
+// Delete order (admin only)
+const deleteOrder = async (req, res) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
+
+    await Order.deleteOne({ _id: req.params.id });
+
+    console.log('✅ Order deleted:', order._id);
+
+    res.json({
+      success: true,
+      message: 'Order deleted successfully'
+    });
+  } catch (error) {
+    console.error('❌ Delete order error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error deleting order',
+      error: process.env.NODE_ENV === 'development' ? error.message : {}
+    });
+  }
+};
+
 // Get order statistics (admin only)
 const getOrderStats = async (req, res) => {
   try {
@@ -214,11 +335,11 @@ const getOrderStats = async (req, res) => {
     const stats = {
       totalOrders: orders.length,
       totalRevenue: orders.reduce((sum, order) => sum + parseFloat(order.totalAmount || 0), 0),
-      pendingOrders: orders.filter(o => o.status === 'pending').length,
-      confirmedOrders: orders.filter(o => o.status === 'confirmed').length,
-      shippedOrders: orders.filter(o => o.status === 'shipped').length,
-      deliveredOrders: orders.filter(o => o.status === 'delivered').length,
-      cancelledOrders: orders.filter(o => o.status === 'cancelled').length
+      newOrders: orders.filter(o => o.status === 'New').length,
+      inProgressOrders: orders.filter(o => o.status === 'In progress').length,
+      deliveredOrders: orders.filter(o => o.status === 'Delivered').length,
+      cancelledOrders: orders.filter(o => o.status === 'Canceled').length,
+      completedOrders: orders.filter(o => o.status === 'Delivered').length
     };
 
     console.log('📊 Order stats:', stats.totalOrders, 'orders, $', stats.totalRevenue.toFixed(2), 'revenue');
@@ -267,6 +388,8 @@ module.exports = {
   getOrders,
   getOrderById,
   updateOrderStatus,
+  updateOrderPaymentStatus,
+  deleteOrder,
   getOrderStats,
   getUserOrders
 };

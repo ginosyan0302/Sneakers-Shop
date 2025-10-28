@@ -28,6 +28,13 @@ const Home: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalProducts: 0,
+    hasNext: false,
+    hasPrev: false
+  });
 
   useEffect(() => {
     fetchProducts();
@@ -38,11 +45,15 @@ const Home: React.FC = () => {
     filterProducts();
   }, [products, searchParams]);
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (page = 1) => {
     try {
       setLoading(true);
-      const response = await productAPI.getProducts({ limit: 12 });
+      const response = await productAPI.getProducts({ 
+        page, 
+        limit: 12 
+      });
       setProducts(response.data.data);
+      setPagination(response.data.pagination);
     } catch (err) {
       setError('Failed to load products');
       console.error('Error fetching products:', err);
@@ -98,6 +109,23 @@ const Home: React.FC = () => {
     }, 100);
   }, []);
 
+  const handlePageChange = (newPage: number) => {
+    fetchProducts(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePrevPage = () => {
+    if (pagination.hasPrev) {
+      handlePageChange(pagination.currentPage - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (pagination.hasNext) {
+      handlePageChange(pagination.currentPage + 1);
+    }
+  };
+
   if (loading) {
     return (
       <div className="loading">
@@ -111,7 +139,7 @@ const Home: React.FC = () => {
       <div className="error-container">
         <h2>Oops! Something went wrong</h2>
         <p>{error}</p>
-        <button onClick={fetchProducts} className="btn btn-primary">
+        <button onClick={() => fetchProducts()} className="btn btn-primary">
           Try Again
         </button>
       </div>
@@ -188,11 +216,71 @@ const Home: React.FC = () => {
           </div>
           
           {filteredProducts.length > 0 ? (
-            <div className="products-grid">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
+            <>
+              <div className="products-grid">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
+              </div>
+
+              {/* Pagination */}
+              {pagination.totalPages > 1 && (
+                <div className="pagination">
+                  <button 
+                    className="pagination-btn"
+                    onClick={handlePrevPage}
+                    disabled={!pagination.hasPrev}
+                  >
+                    Previous
+                  </button>
+                  
+                  <div className="pagination-numbers">
+                    {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((pageNum) => {
+                      // Show only a few pages around current
+                      const showPage = 
+                        pageNum === 1 || 
+                        pageNum === pagination.totalPages || 
+                        Math.abs(pageNum - pagination.currentPage) <= 2;
+                      
+                      if (!showPage) {
+                        // Show ellipsis for skipped pages
+                        if (pageNum === 2 && pagination.currentPage > 4) {
+                          return <span key={pageNum} className="pagination-ellipsis">...</span>;
+                        }
+                        if (pageNum === pagination.totalPages - 1 && pagination.currentPage < pagination.totalPages - 3) {
+                          return <span key={pageNum} className="pagination-ellipsis">...</span>;
+                        }
+                        return null;
+                      }
+                      
+                      return (
+                        <button
+                          key={pageNum}
+                          className={`pagination-number ${pageNum === pagination.currentPage ? 'active' : ''}`}
+                          onClick={() => handlePageChange(pageNum)}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  
+                  <button 
+                    className="pagination-btn"
+                    onClick={handleNextPage}
+                    disabled={!pagination.hasNext}
+                  >
+                    Next
+                  </button>
+                  
+                  <div className="pagination-info">
+                    <span className="pagination-total">
+                      {pagination.totalProducts} products
+                    </span>
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <div className="empty-state">
               <h3>No products found</h3>

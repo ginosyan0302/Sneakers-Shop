@@ -384,4 +384,161 @@
   outline-color: #fff;
 }
 
+/* Pagination Styles */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.pagination-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.pagination-btn:disabled {
+  background: #ccc;
+  color: #666;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.pagination-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 1rem;
+}
+
+.pagination-number {
+  background: #fff;
+  color: #000;
+  border: 2px solid #e0e0e0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 40px;
+  text-align: center;
+}
+
+.pagination-number:hover {
+  background: #f8f9fa;
+  border-color: #000;
+  transform: translateY(-1px);
+}
+
+.pagination-number.active {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+.pagination-number.active:hover {
+  background: #333;
+}
+
+.pagination-ellipsis {
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 4px;
+}
+
+.pagination-info {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+  margin-left: 1rem;
+}
+
+.pagination-total {
+  font-size: 14px;
+  color: #666;
+}
+
+/* Responsive Pagination */
+@media (max-width: 768px) {
+  .pagination {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .pagination-btn {
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  .pagination-numbers {
+    order: -1;
+    margin: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .pagination-number {
+    min-width: 35px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  
+  .pagination-info {
+    order: 1;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    margin-top: 2rem;
+    padding: 1rem 0;
+  }
+  
+  .pagination-btn {
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+  
+  .pagination-numbers {
+    gap: 0.25rem;
+  }
+  
+  .pagination-number {
+    min-width: 30px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  
+  .pagination-info {
+    font-size: 13px;
+  }
+  
+  .pagination-total {
+    font-size: 12px;
+  }
+}
+
 

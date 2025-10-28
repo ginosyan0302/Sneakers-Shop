@@ -18,7 +18,7 @@ const Register: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Если уже авторизован, редирект на профиль
+  // If already authenticated, redirect to profile
   React.useEffect(() => {
     if (isAuthenticated) {
       navigate('/profile');
@@ -30,36 +30,36 @@ const Register: React.FC = () => {
       ...formData,
       [e.target.name]: e.target.value
     });
-    setError(''); // Очистить ошибку при вводе
+    setError(''); // Clear error on input
   };
 
   const validateForm = (): boolean => {
-    // Проверка обязательных полей
+    // Check required fields
     if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
       setError('Please fill in all required fields');
       return false;
     }
 
-    // Проверка имени
+    // Name validation
     if (formData.name.length < 2) {
       setError('Name must be at least 2 characters long');
       return false;
     }
 
-    // Email валидация
+    // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       setError('Please enter a valid email address');
       return false;
     }
 
-    // Проверка пароля
+    // Password validation
     if (formData.password.length < 6) {
       setError('Password must be at least 6 characters long');
       return false;
     }
 
-    // Проверка совпадения паролей
+    // Password match validation
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
       return false;
