@@ -236,9 +236,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     loadCartFromServer();
   }, [user, isSynced]);
 
-  // Save cart on changes
+  // Save cart on changes with debounce
   useEffect(() => {
-    const saveCart = async () => {
+    // Skip auto-save if we just loaded from server
+    if (!isSynced) return;
+
+    const timeoutId = setTimeout(async () => {
       if (isLoading) return;
 
       // Always save to localStorage for persistence
@@ -250,20 +253,72 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (user) {
-        // User authenticated - also save to server
-        console.log('💾 Cart auto-saved to server:', state.itemCount, 'items');
+        // User authenticated - also save to server via sync
+        try {
+          console.log('💾 Cart auto-saving to server:', state.itemCount, 'items');
+          const response = await api.post('/cart/sync', { items: state.items });
+          if (response.data.success) {
+            console.log('✅ Cart auto-saved to server successfully');
+          }
+        } catch (error) {
+          console.error('❌ Error auto-saving cart to server:', error);
+          // Silent failure - cart already in localStorage
+        }
       }
-    };
+    }, 1000); // 1 second debounce
 
-    saveCart();
-  }, [state, user, isLoading]);
+    return () => clearTimeout(timeoutId);
+  }, [state, user, isLoading, isSynced]);
 
   const addItem = async (item: Omit<CartItem, 'quantity'>) => {
+    console.log('🛒 [addItem] Adding item to cart:', item.name, item.size, item.color);
+    
     // First add locally for quick response
     dispatch({ type: 'ADD_ITEM', payload: item });
     
+    // Calculate new state immediately after dispatch
+    // We need to get the updated state to save it
+    const currentItems = state.items;
+    const { id, size, color } = item;
+    const existingItemIndex = currentItems.findIndex(
+      cartItem => cartItem.id === id && cartItem.size === size && cartItem.color === color
+    );
+
+    let newItems;
+    if (existingItemIndex > -1) {
+      newItems = currentItems.map((cartItem, index) =>
+        index === existingItemIndex
+          ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          : cartItem
+      );
+    } else {
+      newItems = [...currentItems, { ...item, quantity: 1 }];
+    }
+
+    const total = newItems.reduce((sum, cartItem) => sum + (cartItem.price * cartItem.quantity), 0);
+    const itemCount = newItems.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
+    const shipping = calculateShipping(total).cost;
+    const totalWithShipping = total + shipping;
+
+    const newState = {
+      items: newItems,
+      total,
+      itemCount,
+      shipping,
+      totalWithShipping,
+    };
+    
+    // Save to localStorage immediately (don't wait for useEffect debounce)
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(newState));
+      console.log('💾 [addItem] Cart saved to localStorage immediately:', itemCount, 'items');
+    } catch (error) {
+      console.error('❌ [addItem] Error saving to localStorage:', error);
+    }
+    
     if (user) {
       try {
+        console.log('💾 [addItem] Saving to server for authenticated user');
         const response = await api.post('/cart/item', {
           productId: item.id,
           name: item.name,
@@ -276,12 +331,14 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         if (response.data.success) {
           dispatch({ type: 'LOAD_CART', payload: response.data.data });
-          console.log('✅ Item added to server cart');
+          console.log('✅ [addItem] Item added to server cart successfully');
         }
-      } catch (error) {
-        console.error('❌ Error adding item to server cart:', error);
-        // Local state already updated
+      } catch (error: any) {
+        console.error('❌ [addItem] Error adding item to server cart:', error.message || error);
+        // Local state already updated and saved to localStorage
       }
+    } else {
+      console.log('📦 [addItem] User not authenticated - saved only to localStorage');
     }
     
     // Return Promise for proper await handling
@@ -289,32 +346,98 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const removeItem = async (id: string, size: string, color: string) => {
+    console.log('🗑️ [removeItem] Removing item from cart:', id, size, color);
+    
     // First remove locally for quick response
     dispatch({ type: 'REMOVE_ITEM', payload: { id, size, color } });
     
+    // Calculate new state immediately
+    const newItems = state.items.filter(
+      item => !(item.id === id && item.size === size && item.color === color)
+    );
+
+    const total = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const itemCount = newItems.reduce((sum, item) => sum + item.quantity, 0);
+    const shipping = calculateShipping(total).cost;
+    const totalWithShipping = total + shipping;
+
+    const newState = {
+      items: newItems,
+      total,
+      itemCount,
+      shipping,
+      totalWithShipping,
+    };
+    
+    // Save to localStorage immediately
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(newState));
+      console.log('💾 [removeItem] Cart saved to localStorage immediately:', itemCount, 'items');
+    } catch (error) {
+      console.error('❌ [removeItem] Error saving to localStorage:', error);
+    }
+    
     if (user) {
       try {
+        console.log('💾 [removeItem] Removing from server for authenticated user');
         const response = await api.delete('/cart/item', {
           data: { productId: id, size, color }
         });
         
         if (response.data.success) {
           dispatch({ type: 'LOAD_CART', payload: response.data.data });
-          console.log('✅ Item removed from server cart');
+          console.log('✅ [removeItem] Item removed from server cart successfully');
         }
-      } catch (error) {
-        console.error('❌ Error removing item from server cart:', error);
-        // Local state already updated
+      } catch (error: any) {
+        console.error('❌ [removeItem] Error removing item from server cart:', error.message || error);
+        // Local state already updated and saved to localStorage
       }
+    } else {
+      console.log('📦 [removeItem] User not authenticated - saved only to localStorage');
     }
   };
 
   const updateQuantity = async (id: string, size: string, color: string, quantity: number) => {
+    console.log('🔄 [updateQuantity] Updating quantity:', id, size, color, quantity);
+    
+    if (quantity <= 0) {
+      return removeItem(id, size, color);
+    }
+
     // First update locally for quick response
     dispatch({ type: 'UPDATE_QUANTITY', payload: { id, size, color, quantity } });
     
+    // Calculate new state immediately
+    const newItems = state.items.map(item =>
+      item.id === id && item.size === size && item.color === color
+        ? { ...item, quantity }
+        : item
+    );
+
+    const total = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const itemCount = newItems.reduce((sum, item) => sum + item.quantity, 0);
+    const shipping = calculateShipping(total).cost;
+    const totalWithShipping = total + shipping;
+
+    const newState = {
+      items: newItems,
+      total,
+      itemCount,
+      shipping,
+      totalWithShipping,
+    };
+    
+    // Save to localStorage immediately
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(newState));
+      console.log('💾 [updateQuantity] Cart saved to localStorage immediately:', itemCount, 'items');
+    } catch (error) {
+      console.error('❌ [updateQuantity] Error saving to localStorage:', error);
+    }
+    
     if (user) {
       try {
+        console.log('💾 [updateQuantity] Updating on server for authenticated user');
         const response = await api.put('/cart/item', {
           productId: id,
           size,
@@ -324,29 +447,52 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         if (response.data.success) {
           dispatch({ type: 'LOAD_CART', payload: response.data.data });
-          console.log('✅ Cart quantity updated on server');
+          console.log('✅ [updateQuantity] Cart quantity updated on server successfully');
         }
-      } catch (error) {
-        console.error('❌ Error updating cart on server:', error);
-        // Local state already updated
+      } catch (error: any) {
+        console.error('❌ [updateQuantity] Error updating cart on server:', error.message || error);
+        // Local state already updated and saved to localStorage
       }
+    } else {
+      console.log('📦 [updateQuantity] User not authenticated - saved only to localStorage');
     }
   };
 
   const clearCart = async () => {
+    console.log('🗑️ [clearCart] Clearing entire cart');
+    
     // First clear locally for quick response
     dispatch({ type: 'CLEAR_CART' });
     
+    const emptyState = {
+      items: [],
+      total: 0,
+      itemCount: 0,
+      shipping: 0,
+      totalWithShipping: 0,
+    };
+    
+    // Save to localStorage immediately
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(emptyState));
+      console.log('💾 [clearCart] Cart cleared in localStorage immediately');
+    } catch (error) {
+      console.error('❌ [clearCart] Error clearing localStorage:', error);
+    }
+    
     if (user) {
       try {
+        console.log('💾 [clearCart] Clearing on server for authenticated user');
         const response = await api.delete('/cart');
         if (response.data.success) {
-          console.log('✅ Cart cleared on server');
+          console.log('✅ [clearCart] Cart cleared on server successfully');
         }
-      } catch (error) {
-        console.error('❌ Error clearing cart on server:', error);
-        // Local state already updated
+      } catch (error: any) {
+        console.error('❌ [clearCart] Error clearing cart on server:', error.message || error);
+        // Local state already updated and saved to localStorage
       }
+    } else {
+      console.log('📦 [clearCart] User not authenticated - cleared only from localStorage');
     }
   };
 

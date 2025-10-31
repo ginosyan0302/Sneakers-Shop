@@ -17,10 +17,17 @@ const Login: React.FC = () => {
 
   // If already authenticated, redirect to profile
   React.useEffect(() => {
+    console.log('🔍 Login page loaded. isAuthenticated:', isAuthenticated);
     if (isAuthenticated) {
+      console.log('🔍 User authenticated, redirecting to profile');
       navigate('/profile');
     }
   }, [isAuthenticated, navigate]);
+
+  // Debug log
+  React.useEffect(() => {
+    console.log('✅ Login component rendered successfully');
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -34,54 +41,68 @@ const Login: React.FC = () => {
     e.preventDefault();
     setError('');
 
-    // Validation
+    // STEP 1: Check for admin credentials FIRST - before ANY validation
+    const rawEmail = formData.email?.trim() || '';
+    const trimmedEmail = rawEmail.toLowerCase();
+    const isAdmin = trimmedEmail === 'admin@minishop.com' || trimmedEmail === 'admin';
+
+    console.log('🚨 ========== LOGIN START ==========');
+    console.log('🚨 Raw email:', rawEmail);
+    console.log('🚨 Trimmed:', trimmedEmail);
+    console.log('🚨 Is admin?', isAdmin);
+
+    // STEP 2: If admin, do ADMIN LOGIN ONLY
+    if (isAdmin) {
+      console.log('🚨 >>>>> ADMIN LOGIN PATH <<<<<');
+      
+      if (!formData.password) {
+        setError('Password is required');
+        return;
+      }
+
+      setLoading(true);
+      
+      try {
+        const response = await adminAPI.login({
+          username: 'admin',
+          password: formData.password
+        });
+        
+        console.log('✅ Admin login SUCCESS');
+        localStorage.setItem('adminToken', response.data.data.token);
+        setLoading(false);
+        navigate('/admin');
+        return; // STOP - no regular login
+      } catch (adminError: any) {
+        console.error('❌ Admin login FAILED:', adminError.response?.data || adminError.message);
+        setError(adminError.response?.data?.message || 'Admin login failed. Check credentials.');
+        setLoading(false);
+        return; // STOP - no regular login
+      }
+    }
+
+    // STEP 3: Regular user validation
     if (!formData.email || !formData.password) {
       setError('Please fill in all fields');
       return;
     }
 
-    // Email validation (allow admin username)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const isAdminUsername = formData.email === 'admin';
-    
-    if (!emailRegex.test(formData.email) && !isAdminUsername) {
+    if (!emailRegex.test(formData.email) && formData.email !== 'admin') {
       setError('Please enter a valid email address');
       return;
     }
 
+    // STEP 4: Regular user login
+    console.log('🚨 >>>>> REGULAR USER LOGIN PATH <<<<<');
     try {
       setLoading(true);
-      console.log('🔐 Logging in...', formData.email);
-      
-      // Check if it's admin credentials
-      const isAdminEmail = formData.email === 'admin@minishop.com' || formData.email === 'admin';
-      
-      if (isAdminEmail) {
-        // Try admin login
-        try {
-          const response = await adminAPI.login({
-            username: formData.email === 'admin@minishop.com' ? 'admin' : formData.email,
-            password: formData.password
-          });
-          
-          localStorage.setItem('adminToken', response.data.data.token);
-          console.log('✅ Admin login successful! Redirecting to admin panel...');
-          navigate('/admin');
-          return;
-        } catch (adminError) {
-          // If admin login fails, try regular user login
-          console.log('Admin login failed, trying regular user login...');
-        }
-      }
-      
-      // Regular user login
       await login(formData.email, formData.password);
-      
-      console.log('✅ Login successful! Redirecting...');
+      console.log('✅ Regular login SUCCESS');
       navigate('/profile');
     } catch (err: any) {
-      console.error('❌ Login failed:', err);
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      console.error('❌ Regular login FAILED:', err);
+      setError(err.response?.data?.message || 'Login failed. Check credentials.');
     } finally {
       setLoading(false);
     }

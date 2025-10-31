@@ -16,11 +16,23 @@ app.use(cors({
         // Allow requests with no origin (like mobile apps or curl requests)
         if (!origin) return callback(null, true);
         
-        // Allow localhost and any IP in 192.168.x.x range
-        if (origin.includes('localhost') || origin.match(/^http:\/\/192\.168\.\d+\.\d+:3000$/)) {
+        // Allow localhost, 127.0.0.1, and any local IP addresses
+        const allowedPatterns = [
+          /^https?:\/\/localhost(:\d+)?$/,           // localhost with optional port
+          /^https?:\/\/127\.0\.0\.1(:\d+)?$/,      // 127.0.0.1 with optional port
+          /^https?:\/\/192\.168\.\d+\.\d+(:\d+)?$/, // 192.168.x.x with optional port
+          /^https?:\/\/10\.\d+\.\d+\.\d+(:\d+)?$/, // 10.x.x.x with optional port
+          /^https?:\/\/172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+(:\d+)?$/ // 172.16-31.x.x with optional port
+        ];
+        
+        const isAllowed = allowedPatterns.some(pattern => pattern.test(origin));
+        
+        if (isAllowed) {
           return callback(null, true);
         }
         
+        // Log rejected origin for debugging
+        console.log(`⚠️  CORS blocked origin: ${origin}`);
         return callback(new Error('Not allowed by CORS'));
       },
   credentials: true

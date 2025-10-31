@@ -125,6 +125,11 @@ const Profile: React.FC = () => {
 
   const getStatusBadgeClass = (status: string) => {
     const statusMap: { [key: string]: string } = {
+      'New': 'status-pending',
+      'In progress': 'status-confirmed',
+      'Delivered': 'status-delivered',
+      'Canceled': 'status-cancelled',
+      // Legacy statuses support
       'pending': 'status-pending',
       'confirmed': 'status-confirmed',
       'shipped': 'status-shipped',
@@ -136,6 +141,11 @@ const Profile: React.FC = () => {
 
   const getStatusText = (status: string) => {
     const statusMap: { [key: string]: string } = {
+      'New': 'New',
+      'In progress': 'In Progress',
+      'Delivered': 'Delivered',
+      'Canceled': 'Canceled',
+      // Legacy statuses support
       'pending': 'Pending',
       'confirmed': 'Confirmed',
       'shipped': 'Shipped',

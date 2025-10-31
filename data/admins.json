@@ -3,7 +3,7 @@
     "_id": "admin_001",
     "username": "admin",
     "email": "admin@minishop.com",
-    "password": "$2a$10$yqF6/l1zyTW2ln.zeYwEe.FSu8rhKwQtbV2//lFh8.iESl4KCF6nS",
+    "password": "$2a$10$ZhhMDHKPafLmoMHAMMX5num6NR5ZK7TgD1D.jLRzwf.1OiFwqysuy",
     "name": "Admin User",
     "createdAt": "2025-10-22T15:02:33.892Z"
   }

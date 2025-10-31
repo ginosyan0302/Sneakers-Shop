@@ -1,8 +1,39 @@
 import axios from 'axios';
 
+/**
+ * Ավտոմատ IP հասցե հայտնաբերում
+ * Եթե REACT_APP_API_URL չկա, փորձում ենք հայտնաբերել IP-ն
+ */
+function getApiBaseURL(): string {
+  // Եթե .env-ում կա REACT_APP_API_URL, օգտագործում ենք այն
+  if (process.env.REACT_APP_API_URL) {
+    return process.env.REACT_APP_API_URL;
+  }
+  
+  // Եթե .env-ում կա REACT_APP_NETWORK_IP, օգտագործում ենք այն
+  if (process.env.REACT_APP_NETWORK_IP) {
+    const port = window.location.port === '3000' ? '5000' : window.location.port;
+    return `http://${process.env.REACT_APP_NETWORK_IP}:${port}/api`;
+  }
+  
+  // Եթե բրաուզերը արդեն IP հասցեով բացված է (ոչ localhost)
+  const currentHost = window.location.hostname;
+  if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
+    const port = window.location.port === '3000' ? '5000' : window.location.port;
+    return `http://${currentHost}:${port}/api`;
+  }
+  
+  // Վերադարձնում ենք localhost (default)
+  return 'http://localhost:5000/api';
+}
+
 // API Base URL
-// Use full URL instead of proxy for better compatibility
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = getApiBaseURL();
+
+// Log API URL for debugging (only in development)
+if (process.env.NODE_ENV === 'development') {
+  console.log('🔌 API Base URL:', API_BASE_URL);
+}
 
 // Create axios instance
 const api = axios.create({
@@ -18,13 +49,20 @@ api.interceptors.request.use(
   (config) => {
     // Check if this is admin, orders or products request
     const isAdminRoute = config.url?.includes('/admin');
+    const isMyOrdersRoute = config.url?.includes('/orders/my-orders');
     const isOrderRoute = config.url?.includes('/orders');
     const isProductRoute = config.url?.includes('/products');
     
     let token = null;
     
-    if (isAdminRoute || isOrderRoute || isProductRoute) {
-      // For admin, orders and products we use adminToken
+    if (isAdminRoute) {
+      // For admin routes - adminToken
+      token = localStorage.getItem('adminToken');
+    } else if (isMyOrdersRoute) {
+      // For /orders/my-orders - userToken (user wants to see their own orders)
+      token = localStorage.getItem('userToken');
+    } else if (isOrderRoute || isProductRoute) {
+      // For other orders and products routes - adminToken (admin management)
       token = localStorage.getItem('adminToken');
     } else {
       // For others - userToken
@@ -33,6 +71,9 @@ api.interceptors.request.use(
     
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      console.log('🔑 [API Request] Token added for:', config.url, 'Token:', token.substring(0, 20) + '...');
+    } else {
+      console.log('⚠️  [API Request] No token for:', config.url);
     }
     return config;
   },
@@ -47,10 +88,19 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       const isAdminRoute = error.config?.url?.includes('/admin');
+      const isMyOrdersRoute = error.config?.url?.includes('/orders/my-orders');
       const isOrderRoute = error.config?.url?.includes('/orders');
       const isProductRoute = error.config?.url?.includes('/products');
       
-      if (isAdminRoute || isOrderRoute || isProductRoute) {
+      if (isAdminRoute) {
+        localStorage.removeItem('adminToken');
+        window.location.href = '/admin';
+      } else if (isMyOrdersRoute) {
+        // For my-orders, clear user token
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('user');
+        // Don't redirect - let the component handle it
+      } else if (isOrderRoute || isProductRoute) {
         localStorage.removeItem('adminToken');
         window.location.href = '/admin';
       } else {

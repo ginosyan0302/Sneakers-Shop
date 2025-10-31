@@ -65,7 +65,7 @@ const createOrder = async (req, res) => {
       status: 'New',
       paymentStatus: 'Pending',
       // Add userId if user is authenticated
-      userId: req.user ? req.user.id : null
+      userId: req.user ? (req.user._id || req.user.id) : null
     };
 
     const order = await Order.create(orderData);
@@ -361,12 +361,22 @@ const getOrderStats = async (req, res) => {
 // Get user's orders (authenticated user)
 const getUserOrders = async (req, res) => {
   try {
-    console.log('📦 Fetching orders for user:', req.user.id);
+    // Get user ID (support both _id and id formats)
+    const userId = req.user._id || req.user.id;
+    console.log('📦 Fetching orders for user:', userId, 'User object:', { _id: req.user._id, id: req.user.id });
     
-    const orders = await Order.find({ userId: req.user.id })
+    if (!userId) {
+      console.error('❌ No user ID found in request');
+      return res.status(400).json({
+        success: false,
+        message: 'User ID not found'
+      });
+    }
+    
+    const orders = await Order.find({ userId: userId })
       .sort({ createdAt: -1 });
 
-    console.log(`✅ Found ${orders.length} orders for user ${req.user.id}`);
+    console.log(`✅ Found ${orders.length} orders for user ${userId}`);
 
     res.json({
       success: true,

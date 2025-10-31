@@ -68,16 +68,21 @@ const authenticateUser = async (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
 
     if (!token) {
+      console.log('❌ [authenticateUser] No token provided');
       return res.status(401).json({ 
+        success: false,
         message: 'Access denied. No token provided.' 
       });
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('🔍 [authenticateUser] Decoded token:', { id: decoded.id, type: decoded.type, email: decoded.email });
     
-    // Check if it's a user token
-    if (decoded.type !== 'user') {
+    // Check if it's a user token (allow tokens without type field for backward compatibility)
+    if (decoded.type && decoded.type !== 'user') {
+      console.log('❌ [authenticateUser] Invalid token type:', decoded.type);
       return res.status(401).json({ 
+        success: false,
         message: 'Invalid token type.' 
       });
     }
@@ -85,30 +90,39 @@ const authenticateUser = async (req, res, next) => {
     const user = await User.findById(decoded.id);
     
     if (!user) {
+      console.log('❌ [authenticateUser] User not found:', decoded.id);
       return res.status(401).json({ 
+        success: false,
         message: 'Invalid token. User not found.' 
       });
     }
 
-    // Remove password from user object
-    const { password, ...userWithoutPassword } = user;
-    req.user = userWithoutPassword;
+    // Convert to plain object and remove password
+    const userObject = user.toObject();
+    delete userObject.password;
+    req.user = userObject;
+    console.log('✅ [authenticateUser] User authenticated:', user.email, 'User ID:', user._id);
     next();
   } catch (error) {
     if (error.name === 'JsonWebTokenError') {
+      console.log('❌ [authenticateUser] Invalid token:', error.message);
       return res.status(401).json({ 
+        success: false,
         message: 'Invalid token.' 
       });
     }
     
     if (error.name === 'TokenExpiredError') {
+      console.log('❌ [authenticateUser] Token expired');
       return res.status(401).json({ 
+        success: false,
         message: 'Token expired.' 
       });
     }
     
-    console.error('Auth middleware error:', error);
+    console.error('❌ [authenticateUser] Error:', error);
     res.status(500).json({ 
+      success: false,
       message: 'Server error during authentication.' 
     });
   }

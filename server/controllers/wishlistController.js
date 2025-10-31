@@ -188,8 +188,19 @@ const clearWishlist = async (req, res) => {
 // Sync wishlist (merge local and server)
 const syncWishlist = async (req, res) => {
   try {
-    const userId = req.user._id;
+    console.log('🔄 [POST /api/wishlist/sync] req.user:', req.user);
+    const userId = req.user._id || req.user.id;
     const { items } = req.body;
+
+    console.log('🔄 [POST /api/wishlist/sync] Syncing wishlist. User:', userId);
+    console.log('🔄 [POST /api/wishlist/sync] Items received:', items ? items.length : 0);
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'User not authenticated'
+      });
+    }
 
     let wishlist = await Wishlist.findByUserId(userId);
     
@@ -198,32 +209,36 @@ const syncWishlist = async (req, res) => {
     }
 
     // Merge local items with server items
-    const serverItems = wishlist.items;
     const localItems = items || [];
 
     // Add local items that don't exist on server
     localItems.forEach(localItem => {
-      if (!wishlist.isInWishlist(localItem.id)) {
-        const wishlistItem = {
-          productId: localItem.id,
-          name: localItem.name,
-          price: localItem.price,
-          originalPrice: localItem.originalPrice,
-          discount: localItem.discount,
-          onSale: localItem.onSale,
-          image: localItem.image,
-          brand: localItem.brand,
-          category: localItem.category,
-          inStock: localItem.inStock,
-          addedAt: localItem.addedAt || new Date().toISOString()
-        };
-        wishlist.addItem(wishlistItem);
+      try {
+        const productId = localItem.id || localItem.productId;
+        if (!wishlist.isInWishlist(productId)) {
+          const wishlistItem = {
+            productId,
+            name: localItem.name,
+            price: localItem.price,
+            originalPrice: localItem.originalPrice,
+            discount: localItem.discount,
+            onSale: localItem.onSale,
+            image: localItem.image || localItem.images?.[0] || '',
+            brand: localItem.brand,
+            category: localItem.category,
+            inStock: localItem.inStock,
+            addedAt: localItem.addedAt || new Date().toISOString()
+          };
+          wishlist.addItem(wishlistItem);
+        }
+      } catch (itemError) {
+        console.error('❌ [POST /api/wishlist/sync] Error adding item:', localItem, itemError);
       }
     });
 
     await wishlist.save();
 
-    console.log('✅ Wishlist synced for user:', userId);
+    console.log('✅ [POST /api/wishlist/sync] Wishlist synced. Total items:', wishlist.itemCount);
 
     res.json({
       success: true,
@@ -233,10 +248,12 @@ const syncWishlist = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error syncing wishlist:', error);
+    console.error('❌ [POST /api/wishlist/sync] Error:', error);
+    console.error('❌ [POST /api/wishlist/sync] Error stack:', error.stack);
     res.status(500).json({
       success: false,
-      message: 'Error syncing wishlist'
+      message: 'Error syncing wishlist',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error'
     });
   }
 };

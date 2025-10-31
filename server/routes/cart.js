@@ -8,14 +8,15 @@ const { authenticateUser } = require('../middleware/auth');
 // @access  Private
 router.get('/', authenticateUser, async (req, res) => {
   try {
-    console.log('📦 [GET /api/cart] User:', req.user.id);
+    const userId = req.user._id || req.user.id;
+    console.log('📦 [GET /api/cart] User:', userId);
 
-    let cart = await Cart.findOne({ userId: req.user.id });
+    let cart = await Cart.findOne({ userId });
 
     if (!cart) {
       // Создаем пустую корзину если не существует
       cart = await Cart.create({
-        userId: req.user.id,
+        userId,
         items: [],
         total: 0,
         itemCount: 0
@@ -58,10 +59,11 @@ router.post('/item', authenticateUser, async (req, res) => {
       });
     }
 
-    let cart = await Cart.findOne({ userId: req.user.id });
+    const userId = req.user._id || req.user.id;
+    let cart = await Cart.findOne({ userId });
 
     if (!cart) {
-      cart = new Cart({ userId: req.user.id, items: [] });
+      cart = new Cart({ userId, items: [] });
     }
 
     cart.addItem({ productId, name, price, image, size, color, quantity });
@@ -104,7 +106,8 @@ router.delete('/item', authenticateUser, async (req, res) => {
       });
     }
 
-    const cart = await Cart.findOne({ userId: req.user.id });
+    const userId = req.user._id || req.user.id;
+    const cart = await Cart.findOne({ userId });
 
     if (!cart) {
       return res.status(404).json({
@@ -153,7 +156,8 @@ router.put('/item', authenticateUser, async (req, res) => {
       });
     }
 
-    const cart = await Cart.findOne({ userId: req.user.id });
+    const userId = req.user._id || req.user.id;
+    const cart = await Cart.findOne({ userId });
 
     if (!cart) {
       return res.status(404).json({
@@ -192,8 +196,17 @@ router.put('/item', authenticateUser, async (req, res) => {
 router.post('/sync', authenticateUser, async (req, res) => {
   try {
     const { items } = req.body;
+    const userId = req.user._id || req.user.id;
 
-    console.log('🔄 [POST /api/cart/sync] Syncing cart. Items:', items ? items.length : 0);
+    console.log('🔄 [POST /api/cart/sync] Syncing cart. User:', userId);
+    console.log('🔄 [POST /api/cart/sync] Items received:', items ? items.length : 0);
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'User not authenticated'
+      });
+    }
 
     if (!items || !Array.isArray(items)) {
       return res.status(400).json({
@@ -202,23 +215,30 @@ router.post('/sync', authenticateUser, async (req, res) => {
       });
     }
 
-    let cart = await Cart.findOne({ userId: req.user.id });
+    let cart = await Cart.findOne({ userId });
 
     if (!cart) {
-      cart = new Cart({ userId: req.user.id, items: [] });
+      cart = new Cart({ userId, items: [] });
     }
+
+    // Очищаем корзину перед синхронизацией для простоты
+    cart.items = [];
 
     // Мерджим локальную корзину с серверной
     items.forEach(item => {
-      cart.addItem({
-        productId: item.id,
-        name: item.name,
-        price: item.price,
-        image: item.image,
-        size: item.size,
-        color: item.color,
-        quantity: item.quantity
-      });
+      try {
+        cart.addItem({
+          productId: item.id || item.productId,
+          name: item.name,
+          price: item.price,
+          image: item.image || item.images?.[0] || '',
+          size: item.size,
+          color: item.color,
+          quantity: item.quantity || 1
+        });
+      } catch (itemError) {
+        console.error('❌ [POST /api/cart/sync] Error adding item:', item, itemError);
+      }
     });
 
     await cart.save();
@@ -235,11 +255,12 @@ router.post('/sync', authenticateUser, async (req, res) => {
       message: 'Cart synchronized'
     });
   } catch (error) {
-    console.error('❌ [POST /api/cart/sync] Error:', error.message);
+    console.error('❌ [POST /api/cart/sync] Error:', error);
+    console.error('❌ [POST /api/cart/sync] Error stack:', error.stack);
     res.status(500).json({
       success: false,
       message: 'Error synchronizing cart',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error'
     });
   }
 });
@@ -249,9 +270,10 @@ router.post('/sync', authenticateUser, async (req, res) => {
 // @access  Private
 router.delete('/', authenticateUser, async (req, res) => {
   try {
-    console.log('🗑️  [DELETE /api/cart] Clearing cart for user:', req.user.id);
+    const userId = req.user._id || req.user.id;
+    console.log('🗑️  [DELETE /api/cart] Clearing cart for user:', userId);
 
-    const cart = await Cart.findOne({ userId: req.user.id });
+    const cart = await Cart.findOne({ userId });
 
     if (cart) {
       cart.items = [];

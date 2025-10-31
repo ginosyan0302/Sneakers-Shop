@@ -1,7 +1,26 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+/**
+ * Ավտոմատ IP հասցե հայտնաբերում (նույնը ինչ api.ts-ում)
+ */
+function getApiBaseURL(): string {
+  if (process.env.REACT_APP_API_URL) {
+    return process.env.REACT_APP_API_URL;
+  }
+  if (process.env.REACT_APP_NETWORK_IP) {
+    const port = window.location.port === '3000' ? '5000' : window.location.port;
+    return `http://${process.env.REACT_APP_NETWORK_IP}:${port}/api`;
+  }
+  const currentHost = window.location.hostname;
+  if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
+    const port = window.location.port === '3000' ? '5000' : window.location.port;
+    return `http://${currentHost}:${port}/api`;
+  }
+  return 'http://localhost:5000/api';
+}
+
+const API_BASE_URL = getApiBaseURL();
 
 interface User {
   _id: string;

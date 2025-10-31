@@ -175,9 +175,12 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
     loadWishlistFromServer();
   }, [user, isSynced]);
 
-  // Save wishlist on changes
+  // Save wishlist on changes with debounce
   useEffect(() => {
-    const saveWishlist = async () => {
+    // Skip auto-save if we just loaded from server
+    if (!isSynced) return;
+
+    const timeoutId = setTimeout(async () => {
       if (loading) return;
 
       // Always save to localStorage for persistence
@@ -189,13 +192,22 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
       }
 
       if (user) {
-        // User authenticated - also save to server
-        console.log('💾 Wishlist auto-saved to server:', state.itemCount, 'items');
+        // User authenticated - also save to server via sync
+        try {
+          console.log('💾 Wishlist auto-saving to server:', state.itemCount, 'items');
+          const response = await api.post('/wishlist/sync', { items: state.items });
+          if (response.data.success) {
+            console.log('✅ Wishlist auto-saved to server successfully');
+          }
+        } catch (error) {
+          console.error('❌ Error auto-saving wishlist to server:', error);
+          // Silent failure - wishlist already in localStorage
+        }
       }
-    };
+    }, 1000); // 1 second debounce
 
-    saveWishlist();
-  }, [state, user, loading]);
+    return () => clearTimeout(timeoutId);
+  }, [state, user, loading, isSynced]);
 
   const addToWishlist = async (product: Omit<WishlistItem, 'addedAt'>) => {
     const wishlistItem: WishlistItem = {
